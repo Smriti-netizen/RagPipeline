@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACME Enterprise Knowledge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="wake-banner" class="wake-banner hidden" role="status">
+    Server is waking up — first load after idle may take 30–60 seconds…
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">◆</span>
+        <div>
+          <h1>ACME Knowledge</h1>
+          <p class="brand-sub">Enterprise RAG · RBAC demo</p>
+        </div>
+      </div>
+      <div id="profile-chip" class="profile-chip hidden">
+        <div class="profile-text">
+          <span id="profile-name" class="profile-name"></span>
+          <span id="profile-meta" class="profile-meta"></span>
+        </div>
+        <button type="button" id="btn-signout" class="btn btn-ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <aside class="sidebar">
+        <h2>Try asking</h2>
+        <ul id="example-list" class="example-list"></ul>
+        <div class="sidebar-note">
+          <p>Access depends on your department role. HR sees HR docs; Engineering does not.</p>
+        </div>
+      </aside>
+
+      <section class="chat-panel">
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div id="typing" class="typing hidden">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          Searching knowledge base…
+        </div>
+        <form id="chat-form" class="chat-form">
+          <textarea
+            id="query-input"
+            rows="1"
+            placeholder="Ask about policies, revenue, runbooks…"
+            maxlength="4000"
+            required
+          ></textarea>
+          <button type="submit" id="btn-send" class="btn btn-primary" aria-label="Send">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="signin-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="brand-icon lg" aria-hidden="true">◆</span>
+        <h2>Sign in</h2>
+        <p>Create a demo profile to query with department-based access.</p>
+      </div>
+      <form id="signin-form">
+        <label class="field">
+          <span>Full name</span>
+          <input type="text" id="signin-name" name="name" placeholder="e.g. Priya Nair" required autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Department</span>
+          <select id="signin-department" name="department" required>
+            <option value="">Select department…</option>
+          </select>
+        </label>
+        <div id="role-preview" class="role-preview hidden">
+          <span class="role-label">Role</span>
+          <span id="role-preview-text"></span>
+          <span id="access-preview-text" class="access-preview"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-signin">Sign in</button>
+      </form>
+      <p class="modal-foot">Demo only — not production authentication.</p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

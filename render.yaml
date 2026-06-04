@@ -1,0 +1,17 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Connect repo → New Blueprint → deploys this web service (free tier sleeps after ~15 min idle)
+
+services:
+  - type: web
+    name: enterprise-rag
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SESSION_HTTPS_ONLY
+        value: "true"
+      - key: OPENAI_API_KEY
+        sync: false
+        optional: true

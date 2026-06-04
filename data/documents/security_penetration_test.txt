@@ -1,0 +1,43 @@
+ACME Corp — Q1 2024 Penetration Test Report (Restricted)
+Document ID: SEC-PT-2024-R01 | Department: Security | Clearance: Level 3
+
+ENGAGEMENT OVERVIEW
+Testing firm: CyberEdge Consulting
+Period: February 12-23, 2024
+Scope: External perimeter, web applications, internal network, social engineering.
+
+CRITICAL FINDINGS
+None identified.
+
+HIGH FINDINGS
+1. SQL injection vulnerability in legacy /api/v1/reports endpoint.
+   Risk: Potential data exfiltration from reporting database.
+   Remediation: Parameterized queries applied. Patched on March 1, 2024.
+   
+2. Outdated TLS 1.0 enabled on internal mail relay (mail-relay-02.acme.internal).
+   Risk: Downgrade attack possible for internal email.
+   Remediation: TLS 1.0 and 1.1 disabled. Only TLS 1.2+ permitted.
+
+MEDIUM FINDINGS
+1. Missing rate limiting on password reset endpoint.
+   Risk: Brute force on password reset tokens.
+   Remediation: Rate limit of 5 requests per minute applied.
+
+2. Verbose error messages on staging API revealing stack traces.
+   Risk: Information disclosure of internal architecture.
+   Remediation: Generic error responses configured for non-dev environments.
+
+3. Three service accounts with overly broad IAM permissions in AWS.
+   Risk: Lateral movement if service account credentials compromised.
+   Remediation: Permissions scoped to least-privilege. Reviewed by March 15.
+
+LOW FINDINGS
+1. HTTP security headers (X-Frame-Options, CSP) missing on 2 internal tools.
+2. DNS zone transfer permitted on secondary nameserver.
+
+SOCIAL ENGINEERING
+Phishing simulation sent to 150 employees: 12 clicked (8%), 3 submitted credentials (2%).
+Recommended: Mandatory refresher training for employees who submitted credentials.
+
+OVERALL ASSESSMENT: Moderate risk posture. No critical exposures. High findings remediated.
+NEXT TEST: Scheduled for Q3 2024.

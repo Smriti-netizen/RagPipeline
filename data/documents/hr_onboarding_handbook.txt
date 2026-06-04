@@ -1,0 +1,32 @@
+ACME Corp — Employee Onboarding Handbook
+Document ID: HR-ONB-2024-005 | Department: HR | Clearance: Level 2
+
+FIRST WEEK CHECKLIST
+1. Complete I-9 and W-4 forms with HR on Day 1.
+2. Collect laptop and badge from IT helpdesk (Room 102).
+3. Complete mandatory cybersecurity awareness training by end of Week 1.
+4. Attend new hire orientation session (every Monday at 10 AM).
+5. Set up VPN access using the credentials emailed to your personal address.
+
+BENEFITS ENROLLMENT
+New hires have 30 days from start date to enroll in health, dental, and vision plans.
+ACME offers three health plan tiers: Basic ($150/mo), Standard ($280/mo), Premium ($420/mo).
+401(k) enrollment is available after 90 days with 4% employer match.
+Life insurance at 1x annual salary is provided at no cost.
+
+PROBATION PERIOD
+All new employees are on a 90-day probation period.
+During probation, either party may terminate employment with 2 weeks notice.
+Performance review occurs at 30, 60, and 90 days.
+
+DRESS CODE
+Business casual Monday through Thursday.
+Casual Fridays — no gym clothes or flip flops.
+Client-facing roles require business formal when meeting external stakeholders.
+
+REMOTE WORK
+Employees may work remotely up to 2 days per week after probation.
+Remote work requires manager approval and a signed WFH agreement.
+Engineering and security teams have additional VPN requirements for remote access.
+
+CONTACT: hr-onboarding@acme.corp | Last updated: February 2024

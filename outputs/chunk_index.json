@@ -1,0 +1,2488 @@
+[
+  {
+    "id": "doc-compliance_audit-0",
+    "text": "ACME Corp \u2014 Q1 2024 Compliance Audit Summary\nDocument ID: LEG-AUD-2024-003 | Department: Legal/Compliance | Clearance: Level 2\n SCOPE\nAudit covers SOC 2 Type II controls, GDPR readiness, and internal access governance. Audit period: January 1 - March 31, 2024. FINDINGS\n- Data retention policies are compliant with GDPR Article 17 (right to erasure). - Two departments had delayed access reviews (>90 days). Remediation due by March 31. - Encryption at rest verified for all production databases (AES-256). - Encryption in transit verified for all external-facing services (TLS 1.2+). - Backup recovery test completed successfully. RTO: 4 hours, RPO: 1 hour. - Third-party vendor risk assessments current for 28 of 31 vendors (3 overdue). DATA PROCESSING AGREEMENTS\nAll EU customer data processed under valid DPAs. Data processing inventory updated quarterly. Sub-processor list published and customer-notified per GDPR Article 28. RECOMMENDATIONS\n1. Enforce quarterly RBAC access reviews across all business units. 2. Implement automated alerting for privileged account activity. 3. Archive audit logs for minimum 7 years per regulatory requirement. 4. Complete overdue vendor risk assessments within 30 days. 5. Add automated DPA expiry tracking to legal workflow. CERTIFICATIONS STATUS\nSOC 2 Type II: Valid through December 2024. ISO 27001: Surveillance audit scheduled for September 2024. PCI-DSS Level 2: Valid through June 2025. AUDITOR: External Firm \u2014 Meridian Compliance Partners\nStatus: Conditionally approved pending access review remediation.",
+    "metadata": {
+      "source_id": "compliance_audit.txt",
+      "source_type": "document",
+      "department": "public",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-compliance_data_retention-0",
+    "text": "ACME Corp \u2014 Data Retention and Disposal Policy\nDocument ID: LEG-RET-2024-011 | Department: Legal/Compliance | Clearance: Level 2\n PURPOSE\nDefines retention periods for all enterprise data categories to ensure regulatory compliance\nand minimize data liability exposure. RETENTION SCHEDULE\nCustomer transaction records: 7 years (tax and regulatory requirement). Employee personnel files: Duration of employment + 7 years. Financial records and tax documents: 7 years. Email and communication logs: 3 years. Security audit logs: 7 years (per SOC 2 and GDPR requirements). Application access logs: 2 years. Marketing analytics data: 18 months (GDPR proportionality). Support tickets: 3 years from resolution. Contract documents: Duration of contract + 10 years. Board meeting minutes: Permanent. DISPOSAL PROCEDURES\nDigital records: Cryptographic erasure (overwrite with random data, 3 passes). Physical documents: Cross-cut shredding (DIN 66399 Level P-4 minimum). Backup tapes: Degaussing followed by physical destruction. Cloud storage: Deletion + confirmation from provider + audit trail. LEGAL HOLD\nWhen litigation is anticipated, a legal hold notice suspends normal retention schedules. Legal hold notices are issued by General Counsel and communicated via email. IT must preserve all relevant data within 24 hours of hold notice. EXCEPTIONS\nAny retention period extension requires written approval from General Counsel. Regulatory investigations may extend retention beyond standard periods. REVIEW CYCLE\nThis policy is reviewed annually by Legal and IT Security. CONTACT: legal@acme.corp | Data Protection Officer: dpo@acme.corp | Last updated: February 2024",
+    "metadata": {
+      "source_id": "compliance_data_retention.txt",
+      "source_type": "document",
+      "department": "public",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-engineering_architecture-0",
+    "text": "ACME Corp \u2014 System Architecture Overview\nDocument ID: ENG-ARCH-2024-022 | Department: Engineering | Clearance: Level 2\n MICROSERVICES\nACME platform consists of 14 microservices communicating via gRPC and REST. Service mesh: Istio 1.20 with mTLS enabled for all inter-service communication. API Gateway: Kong Enterprise handling rate limiting, auth, and request routing. KEY SERVICES\n- user-service: Handles registration, profile, and authentication. Owns users table in PostgreSQL. - order-service: Manages order lifecycle. Uses event sourcing with Kafka topics. - payment-service: PCI-DSS compliant. Integrates with Stripe and internal ledger. - notification-service: Email via SES, push via Firebase, SMS via Twilio. - analytics-service: Clickstream processing via Kafka Streams. Writes to Redshift. - search-service: Elasticsearch 8.x cluster for product and content search. DATA FLOW\n1. Client request hits Kong API Gateway. 2. Authentication via JWT tokens issued by user-service. 3. Gateway routes to target microservice. 4. Async events published to Kafka for cross-service communication. 5. Analytics pipeline consumes events and writes to data warehouse. SECURITY\nAll secrets stored in AWS Secrets Manager. Container images scanned by Trivy in CI/CD pipeline. Network policies restrict pod-to-pod communication per namespace. WAF rules on ALB block OWASP Top 10 attack patterns. DATABASE STRATEGY\nPostgreSQL for transactional data (users, orders, payments). Redis for session cache and rate limiting. Elasticsearch for full-text search. Redshift for analytics and reporting. S3 for document storage with server-side encryption. CONTACT: eng-architecture@acme.corp | Last updated: February 2024",
+    "metadata": {
+      "source_id": "engineering_architecture.txt",
+      "source_type": "document",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-engineering_incident_postmortem-0",
+    "text": "ACME Corp \u2014 Incident Postmortem: API Gateway Outage\nDocument ID: ENG-PM-2024-031 | Department: Engineering | Clearance: Level 2\n INCIDENT SUMMARY\nDate: March 3, 2024\nDuration: 47 minutes (14:12 UTC to 14:59 UTC)\nSeverity: P1 \u2014 Full service outage for all customer-facing APIs. Impact: Approximately 23,000 failed requests. Revenue impact estimated at $18,500. ROOT CAUSE\nA misconfigured rate limiting rule in Kong API Gateway blocked all authenticated traffic. The configuration change was pushed via Terraform without proper staging validation. The canary deployment step was skipped due to an incorrect CI/CD pipeline flag. TIMELINE\n14:08 \u2014 Engineer pushes Terraform change to production Kong cluster. 14:12 \u2014 Monitoring alerts fire: 100% error rate on /api/v2/* endpoints. 14:14 \u2014 On-call engineer acknowledges PagerDuty alert. 14:22 \u2014 Root cause identified as rate limit misconfiguration. 14:35 \u2014 Terraform rollback initiated. 14:52 \u2014 Rollback completes, traffic begins recovering. 14:59 \u2014 Full recovery confirmed. Error rate returns to baseline (<0.05%). CORRECTIVE ACTIONS\n1. All Kong configuration changes must go through staging first (enforced in CI). 2. Terraform plan output now requires peer review before apply. 3. Added synthetic traffic canary test that blocks deployment on 5xx responses. 4. Updated runbook with Kong-specific rollback procedure. LESSONS LEARNED\nSkipping canary steps to \"save time\" caused a 47-minute outage. Automated safety checks are cheaper than incident recovery. REVIEWED BY: VP Engineering, SRE Lead | Status: Closed",
+    "metadata": {
+      "source_id": "engineering_incident_postmortem.txt",
+      "source_type": "document",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-engineering_runbook-0",
+    "text": "ACME Corp \u2014 Engineering Deployment Runbook\nDocument ID: ENG-RB-2024-014 | Department: Engineering | Clearance: Level 2\n DEPLOYMENT PROCEDURE\n1. Run pre-deploy checks: pytest, lint, security scan. 2. Deploy to staging and verify health endpoints return 200. 3. Execute canary release to 5% traffic for 15 minutes. 4. If canary metrics are green, ramp to 25%, then 50%, then 100% at 10-minute intervals. 5. Promote to production if error rate stays below 0.1%. ROLLBACK PROCEDURE\nIf production error rate exceeds 1% or P99 latency exceeds 800ms:\n1. Immediately run: kubectl rollout undo deployment/api-gateway\n2. Verify previous revision is serving traffic within 2 minutes. 3. Create a P1 incident ticket and notify #eng-oncall Slack channel. 4. Post rollback summary in the incident channel within 30 minutes. ON-CALL ESCALATION\nP1 incidents: page primary on-call, escalate to engineering manager after 15 minutes. P2 incidents: Slack notification only, acknowledge within 30 minutes. P3 incidents: tracked in JIRA, no page required. INFRASTRUCTURE\nProduction runs on AWS us-east-1 and eu-west-1 for geographic redundancy. Database: PostgreSQL 15 on RDS with multi-AZ failover. Cache: Redis 7.x cluster with 3 shards. CDN: CloudFront for static assets, 98.5% cache hit rate target. MONITORING STACK\nDatadog for metrics and APM. PagerDuty for incident routing. Grafana dashboards for real-time traffic visualization. SLO target: 99.95% availability for customer-facing APIs. CONTACT: eng-ops@acme.corp | On-call: #eng-oncall Slack | Last updated: January 2024",
+    "metadata": {
+      "source_id": "engineering_runbook.txt",
+      "source_type": "document",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-finance_budget_policy-0",
+    "text": "ACME Corp \u2014 Annual Budget and Expense Policy\nDocument ID: FIN-BUD-2024-007 | Department: Finance | Clearance: Level 2\n BUDGET ALLOCATION\nTotal company budget for FY2024: $48.2 million. Engineering: $18.5M (38.4%) \u2014 includes headcount, infrastructure, tooling. Sales & Marketing: $12.3M (25.5%) \u2014 campaigns, events, sales commissions. HR & People Ops: $5.8M (12.0%) \u2014 hiring, benefits, training. Security & Compliance: $4.2M (8.7%) \u2014 tools, audits, certifications. Operations: $3.9M (8.1%) \u2014 facilities, IT equipment, travel. Finance & Legal: $3.5M (7.3%) \u2014 accounting, legal counsel, insurance. EXPENSE APPROVAL THRESHOLDS\nUnder $500: Manager approval via expense tool. $500 - $5,000: Director approval + receipt upload. $5,000 - $25,000: VP approval + purchase order. Over $25,000: CFO approval + board notification. TRAVEL POLICY\nEconomy class for domestic flights under 4 hours. Business class permitted for international flights over 6 hours. Hotel limit: $250/night domestic, $350/night international. Per diem: $75/day domestic, $100/day international. All travel must be booked through the corporate travel portal. VENDOR PAYMENTS\nNet-30 terms for approved vendors. New vendors require finance and security vetting before onboarding. Contracts over $50,000 require legal review. REIMBURSEMENT\nExpense reports must be submitted within 30 days. Reimbursement processed in the next payroll cycle after approval. Late submissions (>60 days) require VP exception approval. CONTACT: finance@acme.corp | Expense tool: expenses.acme.internal | Last updated: January 2024",
+    "metadata": {
+      "source_id": "finance_budget_policy.txt",
+      "source_type": "document",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-finance_quarterly_report-0",
+    "text": "ACME Corp \u2014 Q1 2024 Financial Summary (Confidential)\nDocument ID: FIN-QR-2024-Q1 | Department: Finance | Clearance: Level 3\n REVENUE\nTotal Q1 revenue: $10,240,000 (up 8.9% YoY from $9,400,000 in Q1 2023). Product revenue: $7,680,000 (75% of total). Services revenue: $2,560,000 (25% of total). Largest deal closed: Vertex Industries \u2014 $1.2M annual contract. EXPENSES\nTotal Q1 operating expenses: $8,150,000. Gross margin: 32.1%. EBITDA: $2,090,000 (20.4% margin). Headcount cost: $5,900,000 (72.4% of opex). Infrastructure cost: $1,250,000 (15.3% of opex). CASH POSITION\nCash and equivalents at end of Q1: $14.8M. Accounts receivable: $3.2M (DSO: 38 days, within target of 45). Operating cash flow: +$1.6M. KEY METRICS\nMRR: $3,413,000 (up from $3,133,000 in Q4 2023). Customer count: 847 (net +42 from Q4). Churn rate: 2.1% (below 3% target). NRR: 112%. ARR run-rate: $40.96M. RISKS\nTwo large enterprise renewals ($800K combined) coming due in Q2. Infrastructure costs trending 12% above budget due to GPU compute for ML workloads. OUTLOOK\nForecasting $11.1M revenue in Q2 based on pipeline and renewal schedule. Hiring plan: 14 new positions across Engineering (8), Sales (4), Security (2). PREPARED BY: CFO Office | Reviewed by: Board Finance Committee | Confidential",
+    "metadata": {
+      "source_id": "finance_quarterly_report.txt",
+      "source_type": "document",
+      "department": "finance",
+      "clearance_level": 3,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-hr_leave_policy-0",
+    "text": "ACME Corp \u2014 HR Leave Policy (Confidential \u2014 HR Department)\nDocument ID: HR-POL-2024-001 | Clearance: Level 3\n MATERNITY AND PATERNITY LEAVE\nEligible full-time employees receive 16 weeks of paid maternity leave and 8 weeks of paid paternity leave. Leave must be requested at least 30 days in advance through the HR portal. Benefits continue during approved leave periods. Part-time employees working 20+ hours per week are eligible for 12 weeks maternity and 6 weeks paternity leave at pro-rated pay. ANNUAL LEAVE\nAll employees accrue 20 days of paid annual leave per calendar year. Unused leave above 5 days does not roll over unless approved by HR management. New hires accrue leave on a monthly basis starting from their first full month. Employees with 5+ years of tenure receive 25 days annual leave. Employees with 10+ years of tenure receive 30 days annual leave. SICK LEAVE\nEmployees may take up to 10 paid sick days per year with manager notification. Extended medical leave requires documentation from a licensed physician. Mental health days count as sick leave and do not require medical documentation for the first 3 days. BEREAVEMENT LEAVE\nEmployees may take up to 5 paid days for the loss of an immediate family member. Extended bereavement leave of up to 10 unpaid days may be granted upon request. SABBATICAL LEAVE\nEmployees with 7+ years of continuous service may apply for a 4-week paid sabbatical. Approval requires VP-level sign-off and a minimum 90-day advance request. CONTACT: hr-leave@acme.corp | HR Extension: 3200 | Last updated: January 2024",
+    "metadata": {
+      "source_id": "hr_leave_policy.txt",
+      "source_type": "document",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-hr_onboarding_handbook-0",
+    "text": "ACME Corp \u2014 Employee Onboarding Handbook\nDocument ID: HR-ONB-2024-005 | Department: HR | Clearance: Level 2\n FIRST WEEK CHECKLIST\n1. Complete I-9 and W-4 forms with HR on Day 1. 2. Collect laptop and badge from IT helpdesk (Room 102). 3. Complete mandatory cybersecurity awareness training by end of Week 1. 4. Attend new hire orientation session (every Monday at 10 AM). 5. Set up VPN access using the credentials emailed to your personal address. BENEFITS ENROLLMENT\nNew hires have 30 days from start date to enroll in health, dental, and vision plans. ACME offers three health plan tiers: Basic ($150/mo), Standard ($280/mo), Premium ($420/mo). 401(k) enrollment is available after 90 days with 4% employer match. Life insurance at 1x annual salary is provided at no cost. PROBATION PERIOD\nAll new employees are on a 90-day probation period. During probation, either party may terminate employment with 2 weeks notice. Performance review occurs at 30, 60, and 90 days. DRESS CODE\nBusiness casual Monday through Thursday. Casual Fridays \u2014 no gym clothes or flip flops. Client-facing roles require business formal when meeting external stakeholders. REMOTE WORK\nEmployees may work remotely up to 2 days per week after probation. Remote work requires manager approval and a signed WFH agreement. Engineering and security teams have additional VPN requirements for remote access. CONTACT: hr-onboarding@acme.corp | Last updated: February 2024",
+    "metadata": {
+      "source_id": "hr_onboarding_handbook.txt",
+      "source_type": "document",
+      "department": "hr",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-hr_performance_review-0",
+    "text": "ACME Corp \u2014 Performance Review Policy\nDocument ID: HR-PRF-2024-009 | Department: HR | Clearance: Level 3\n REVIEW CYCLE\nPerformance reviews are conducted bi-annually in June and December. Self-assessment forms must be submitted 2 weeks before the review period opens. Managers complete peer feedback aggregation within the review tool. RATING SCALE\n5 - Exceptional: Consistently exceeds all expectations. 4 - Exceeds Expectations: Regularly delivers above target. 3 - Meets Expectations: Reliably meets role requirements. 2 - Needs Improvement: Inconsistently meets expectations. 1 - Unsatisfactory: Fails to meet minimum standards. COMPENSATION ADJUSTMENTS\nRating 5: Eligible for 8-12% merit increase + stock refresh. Rating 4: Eligible for 5-8% merit increase. Rating 3: Standard 3-4% cost-of-living adjustment. Rating 2: Performance improvement plan (PIP), no raise. Rating 1: Immediate PIP, potential termination within 60 days. PROMOTION CRITERIA\nMinimum 18 months in current role. Consistent rating of 4 or above for 2 consecutive cycles. Manager nomination and skip-level approval required. Budget approval from department VP. APPEAL PROCESS\nEmployees may appeal their rating within 14 days of the review. Appeals are reviewed by HR and a neutral skip-level manager. CONTACT: hr-performance@acme.corp | Last updated: March 2024",
+    "metadata": {
+      "source_id": "hr_performance_review.txt",
+      "source_type": "document",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-legal_nda_template-0",
+    "text": "ACME Corp \u2014 Standard Non-Disclosure Agreement Template\nDocument ID: LEG-NDA-2024-T01 | Department: Legal | Clearance: Level 2\n This NDA template is used for all contractor, vendor, and partner engagements. PARTIES\nDisclosing Party: ACME Corporation (\"Company\"). Receiving Party: [Contractor/Vendor Name] (\"Recipient\"). DEFINITION OF CONFIDENTIAL INFORMATION\nAny non-public technical, business, or financial information disclosed by Company to Recipient,\nincluding but not limited to: source code, algorithms, customer lists, financial data, business\nplans, product roadmaps, and employee information. OBLIGATIONS\nRecipient shall not disclose Confidential Information to any third party without prior written consent. Recipient shall use Confidential Information solely for the purpose of the engagement. Recipient shall protect Confidential Information with at least the same care as their own confidential data. EXCLUSIONS\nInformation that: (a) is publicly available, (b) was known before disclosure, (c) is independently\ndeveloped, or (d) is disclosed with written consent. DURATION\nObligations remain in effect for 3 years from the date of disclosure. Trade secrets remain protected indefinitely. RETURN OF MATERIALS\nUpon termination, Recipient must return or destroy all Confidential Information within 30 days. Certification of destruction may be requested. GOVERNING LAW\nThis agreement is governed by the laws of the State of California. Disputes resolved by binding arbitration in San Francisco, CA. TEMPLATE STATUS: Approved by General Counsel, January 2024. CONTACT: legal-contracts@acme.corp",
+    "metadata": {
+      "source_id": "legal_nda_template.txt",
+      "source_type": "document",
+      "department": "legal",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-operations_business_continuity-0",
+    "text": "ACME Corp \u2014 Business Continuity and Disaster Recovery Plan\nDocument ID: OPS-BCP-2024-016 | Department: Operations | Clearance: Level 2\n OBJECTIVES\nRecovery Time Objective (RTO): 4 hours for critical systems. Recovery Point Objective (RPO): 1 hour for production databases. Maximum Tolerable Downtime (MTD): 24 hours for non-critical systems. CRITICAL SYSTEMS (TIER 1)\n- Production API cluster (AWS us-east-1 primary, eu-west-1 failover). - PostgreSQL production database (multi-AZ, automated failover). - Payment processing service (PCI-DSS scoped). - Authentication and SSO (Okta + internal user-service). - Email and communication (Microsoft 365). TIER 2 SYSTEMS (8-hour RTO)\n- Internal tools (JIRA, Confluence, Slack). - CI/CD pipeline (GitHub Actions + self-hosted runners). - Monitoring stack (Datadog, PagerDuty). TIER 3 SYSTEMS (24-hour RTO)\n- Analytics warehouse (Redshift). - Marketing automation tools. - Development and staging environments. BACKUP STRATEGY\nProduction DB: Continuous replication + hourly snapshots, retained 30 days. File storage: Daily incremental backup to S3, retained 90 days. Configuration: Infrastructure-as-code in Git (Terraform + Ansible). Secrets: AWS Secrets Manager with cross-region replication. DR TESTING\nFull DR failover test conducted quarterly. Last successful test: February 15, 2024 \u2014 failover completed in 2 hours 47 minutes. Next scheduled test: May 2024. COMMUNICATION PLAN\nP1 incidents: StatusPage updated within 15 minutes. Employee notification: mass email + Slack #all-company channel. Customer notification: email blast via customer-comms@acme.corp within 1 hour. CONTACT: ops-bc@acme.corp | Emergency: +1-415-555-0199 | Last updated: February 2024",
+    "metadata": {
+      "source_id": "operations_business_continuity.txt",
+      "source_type": "document",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-operations_it_inventory-0",
+    "text": "ACME Corp \u2014 IT Asset and Operations Inventory\nDocument ID: OPS-INV-2024-008 | Department: Operations | Clearance: Level 2\n HARDWARE INVENTORY\nLaptops deployed: 312 (MacBook Pro: 198, ThinkPad: 114). Desktop workstations: 45 (Engineering GPU workstations: 12). Monitors: 420 (including 85 ultrawide for engineering). Conference room AV systems: 18 rooms across 3 offices. Network equipment: 24 switches, 8 firewalls, 14 access points. OFFICE LOCATIONS\nHQ: 450 Innovation Drive, San Francisco, CA 94105 \u2014 180 employees. Engineering Hub: 200 Tech Park Blvd, Austin, TX 78701 \u2014 95 employees. Sales Office: 88 Commerce St, New York, NY 10001 \u2014 37 employees. SERVER INFRASTRUCTURE (ON-PREMISE)\n2x Dell PowerEdge R750 \u2014 Internal CI/CD runners. 1x NetApp FAS2720 \u2014 File storage for legal and HR documents. UPS: APC Smart-UPS 3000VA in each server room. CLOUD INFRASTRUCTURE\nAWS accounts: 4 (production, staging, dev, security). Monthly cloud spend: ~$104,000 (Q1 average). Reserved instances cover 65% of compute workload. SOFTWARE LICENSES\nMicrosoft 365 E3: 312 seats. Slack Business+: 312 seats. Jira Cloud Premium: 180 seats. GitHub Enterprise: 120 seats. Datadog Pro: 45 hosts. CrowdStrike Falcon: 357 endpoints. Okta SSO: 312 users. REFRESH CYCLE\nLaptops replaced every 3 years. Network equipment replaced every 5 years. Next bulk refresh: Q4 2024 (110 laptops scheduled). CONTACT: it-ops@acme.corp | Helpdesk: ext. 4500 | Last updated: March 2024",
+    "metadata": {
+      "source_id": "operations_it_inventory.txt",
+      "source_type": "document",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-public_faq-0",
+    "text": "ACME Corp \u2014 Employee FAQ (Public)\nDocument ID: PUB-FAQ-2024 | Department: Public | Clearance: Level 1\n OFFICE HOURS\nStandard office hours are 9:00 AM to 5:00 PM local time, Monday through Friday. Core collaboration hours are 10 AM to 3 PM \u2014 all meetings should be scheduled within this window. IT SUPPORT\nFor password resets and laptop issues, contact helpdesk@acme.corp or extension 4500. Expected response time is within 4 business hours. For urgent issues (cannot access production systems), call the IT emergency line: ext. 4511. GENERAL LEAVE QUESTIONS\nEmployees should consult their manager for leave scheduling questions. Detailed leave policies are maintained by the HR department and may require HR access. To check your leave balance, log into hr-portal.acme.internal. COMPANY HOLIDAYS\nACME observes 10 company-wide holidays per year. The calendar is published each December. 2024 holidays include: New Year's Day, MLK Day, Presidents' Day, Memorial Day, Independence Day,\nLabor Day, Thanksgiving (2 days), Christmas Eve, Christmas Day. PARKING\nEmployee parking is available in Garage B (badge access required). Visitor parking is in Lot C \u2014 guests must register at reception. EV charging stations are available on Level 2 of Garage B (first come, first served). CAFETERIA\nOpen 7:30 AM to 2:00 PM, Monday through Friday. Free coffee and snacks available in all break rooms. Catered lunch every Wednesday. WELLNESS PROGRAM\nGym membership subsidy: $50/month through the benefits portal. Annual flu shot clinic held in October. Employee Assistance Program (EAP): confidential counseling available 24/7 at 1-800-555-0123. CONTACT: general-info@acme.corp | Intranet: portal.acme.internal | Last updated: January 2024",
+    "metadata": {
+      "source_id": "public_faq.txt",
+      "source_type": "document",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-security_penetration_test-0",
+    "text": "ACME Corp \u2014 Q1 2024 Penetration Test Report (Restricted)\nDocument ID: SEC-PT-2024-R01 | Department: Security | Clearance: Level 3\n ENGAGEMENT OVERVIEW\nTesting firm: CyberEdge Consulting\nPeriod: February 12-23, 2024\nScope: External perimeter, web applications, internal network, social engineering. CRITICAL FINDINGS\nNone identified. HIGH FINDINGS\n1. SQL injection vulnerability in legacy /api/v1/reports endpoint. Risk: Potential data exfiltration from reporting database. Remediation: Parameterized queries applied. Patched on March 1, 2024. 2. Outdated TLS 1.0 enabled on internal mail relay (mail-relay-02.acme.internal). Risk: Downgrade attack possible for internal email. Remediation: TLS 1.0 and 1.1 disabled. Only TLS 1.2+ permitted. MEDIUM FINDINGS\n1. Missing rate limiting on password reset endpoint. Risk: Brute force on password reset tokens. Remediation: Rate limit of 5 requests per minute applied. 2. Verbose error messages on staging API revealing stack traces. Risk: Information disclosure of internal architecture. Remediation: Generic error responses configured for non-dev environments. 3. Three service accounts with overly broad IAM permissions in AWS. Risk: Lateral movement if service account credentials compromised. Remediation: Permissions scoped to least-privilege. Reviewed by March 15. LOW FINDINGS\n1. HTTP security headers (X-Frame-Options, CSP) missing on 2 internal tools. 2. DNS zone transfer permitted on secondary nameserver. SOCIAL ENGINEERING\nPhishing simulation sent to 150 employees: 12 clicked (8%), 3 submitted credentials (2%). Recommended: Mandatory refresher training for employees who submitted credentials. OVERALL ASSESSMENT: Moderate risk posture. No critical exposures. High findings remediated. NEXT TEST: Scheduled for Q3 2024.",
+    "metadata": {
+      "source_id": "security_penetration_test.txt",
+      "source_type": "document",
+      "department": "security",
+      "clearance_level": 3,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "doc-security_policy-0",
+    "text": "ACME Corp \u2014 Information Security Policy\nDocument ID: SEC-POL-2024-002 | Department: Security | Clearance: Level 2\n ACCESS CONTROL\nAll systems use SSO with SAML 2.0 via Okta. Multi-factor authentication (MFA) is mandatory for all employees. Privileged access (admin, root) requires hardware security key (YubiKey). Access reviews conducted quarterly by department managers. Terminated employee accounts disabled within 4 hours of offboarding. PASSWORD POLICY\nMinimum 14 characters, requiring uppercase, lowercase, number, and special character. Passwords expire every 90 days. Previous 12 passwords cannot be reused. Account locks after 5 consecutive failed login attempts for 30 minutes. DATA CLASSIFICATION\nLevel 1 (Public): Company website, marketing materials, public FAQ. Level 2 (Internal): Engineering docs, operational procedures, internal tools. Level 3 (Confidential): Financial reports, employee records, salary data, legal documents. Level 4 (Restricted): Encryption keys, security audit findings, penetration test results. INCIDENT RESPONSE\nAll security incidents must be reported to security@acme.corp within 1 hour. Incident severity levels: Critical, High, Medium, Low. Critical incidents trigger the Security Incident Response Team (SIRT) war room. Post-incident review required within 72 hours for High and Critical incidents. ACCEPTABLE USE\nCorporate devices must have endpoint detection (CrowdStrike) installed. Personal devices may not access Level 3+ data. USB drives and external storage are prohibited on corporate machines. VPN required for all remote access to internal systems. COMPLIANCE\nACME maintains SOC 2 Type II certification (renewed annually). GDPR compliance for EU customer data. PCI-DSS Level 2 for payment processing systems. CONTACT: security@acme.corp | SIRT hotline: ext. 9911 | Last updated: January 2024",
+    "metadata": {
+      "source_id": "security_policy.txt",
+      "source_type": "document",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "employees-0",
+    "text": "Employee record: John Doe (ID 101) department=Engineering, title=Software Engineer, annual_salary=$95000, ssn_last4=4521, hired=2021-03-15, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "employees-1",
+    "text": "Employee record: Jane Smith (ID 102) department=HR, title=HR Specialist, annual_salary=$78000, ssn_last4=8832, hired=2020-06-01, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "employees-2",
+    "text": "Employee record: Carol Singh (ID 103) department=Finance, title=Financial Analyst, annual_salary=$92000, ssn_last4=1190, hired=2019-11-12, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "employees-3",
+    "text": "Employee record: Bob Martinez (ID 104) department=Engineering, title=Senior Engineer, annual_salary=$115000, ssn_last4=7744, hired=2018-01-22, location=Austin.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "employees-4",
+    "text": "Employee record: Alice Chen (ID 105) department=HR, title=HR Manager, annual_salary=$105000, ssn_last4=3312, hired=2017-04-10, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "employees-5",
+    "text": "Employee record: Dave Okonkwo (ID 106) department=Security, title=Security Analyst, annual_salary=$98000, ssn_last4=5567, hired=2020-09-01, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "employees-6",
+    "text": "Employee record: Maria Garcia (ID 107) department=Sales, title=Account Executive, annual_salary=$88000, ssn_last4=2241, hired=2022-01-10, location=New York.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "employees-7",
+    "text": "Employee record: James Wilson (ID 108) department=Engineering, title=DevOps Engineer, annual_salary=$108000, ssn_last4=6653, hired=2019-07-15, location=Austin.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "employees-8",
+    "text": "Employee record: Priya Patel (ID 109) department=Engineering, title=Frontend Engineer, annual_salary=$97000, ssn_last4=1198, hired=2021-08-23, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "employees-9",
+    "text": "Employee record: Michael Brown (ID 110) department=Operations, title=IT Administrator, annual_salary=$82000, ssn_last4=3345, hired=2020-02-14, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "employees-10",
+    "text": "Employee record: Sarah Lee (ID 111) department=Finance, title=Senior Accountant, annual_salary=$96000, ssn_last4=4478, hired=2018-10-05, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "employees-11",
+    "text": "Employee record: Kevin Zhang (ID 112) department=Engineering, title=Engineering Manager, annual_salary=$135000, ssn_last4=9901, hired=2016-03-20, location=Austin.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "employees-12",
+    "text": "Employee record: Laura Johnson (ID 113) department=Legal, title=Compliance Officer, annual_salary=$102000, ssn_last4=5534, hired=2019-05-18, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 12
+    }
+  },
+  {
+    "id": "employees-13",
+    "text": "Employee record: Daniel Kim (ID 114) department=Security, title=SIRT Lead, annual_salary=$118000, ssn_last4=7712, hired=2017-11-30, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 13
+    }
+  },
+  {
+    "id": "employees-14",
+    "text": "Employee record: Rachel Adams (ID 115) department=Sales, title=Sales Director, annual_salary=$125000, ssn_last4=8867, hired=2018-06-22, location=New York.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 14
+    }
+  },
+  {
+    "id": "employees-15",
+    "text": "Employee record: Thomas Wright (ID 116) department=Operations, title=IT Operations Manager, annual_salary=$110000, ssn_last4=2290, hired=2017-09-14, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 15
+    }
+  },
+  {
+    "id": "employees-16",
+    "text": "Employee record: Nadia Volkov (ID 117) department=Security, title=CISO, annual_salary=$145000, ssn_last4=6643, hired=2016-01-15, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 16
+    }
+  },
+  {
+    "id": "employees-17",
+    "text": "Employee record: Robert Taylor (ID 118) department=Finance, title=VP Finance, annual_salary=$140000, ssn_last4=1156, hired=2015-08-01, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 17
+    }
+  },
+  {
+    "id": "employees-18",
+    "text": "Employee record: Emily Clark (ID 119) department=Sales, title=VP Sales, annual_salary=$150000, ssn_last4=3378, hired=2016-07-10, location=New York.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 18
+    }
+  },
+  {
+    "id": "employees-19",
+    "text": "Employee record: Christopher Reed (ID 120) department=Executive, title=CEO, annual_salary=$250000, ssn_last4=9234, hired=2014-01-01, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 19
+    }
+  },
+  {
+    "id": "employees-20",
+    "text": "Employee record: Amy Foster (ID 121) department=Engineering, title=QA Engineer, annual_salary=$89000, ssn_last4=4412, hired=2022-03-01, location=Austin.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 20
+    }
+  },
+  {
+    "id": "employees-21",
+    "text": "Employee record: Raj Krishnan (ID 122) department=Engineering, title=ML Engineer, annual_salary=$125000, ssn_last4=5589, hired=2021-01-15, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 21
+    }
+  },
+  {
+    "id": "employees-22",
+    "text": "Employee record: Lisa Chen (ID 123) department=HR, title=Recruiter, annual_salary=$76000, ssn_last4=6671, hired=2022-07-20, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 22
+    }
+  },
+  {
+    "id": "employees-23",
+    "text": "Employee record: Mark Thompson (ID 124) department=Operations, title=Facilities Coordinator, annual_salary=$68000, ssn_last4=7734, hired=2023-01-09, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 23
+    }
+  },
+  {
+    "id": "employees-24",
+    "text": "Employee record: Jennifer Wu (ID 125) department=Legal, title=Legal Counsel, annual_salary=$130000, ssn_last4=8856, hired=2019-04-15, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 24
+    }
+  },
+  {
+    "id": "employees-25",
+    "text": "Employee record: Alex Rivera (ID 126) department=Security, title=Security Engineer, annual_salary=$105000, ssn_last4=9912, hired=2021-06-01, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 25
+    }
+  },
+  {
+    "id": "employees-26",
+    "text": "Employee record: Sophie Martin (ID 127) department=Finance, title=Financial Controller, annual_salary=$115000, ssn_last4=1145, hired=2018-03-12, location=San Francisco.",
+    "metadata": {
+      "source_id": "employees.csv",
+      "source_type": "csv",
+      "department": "hr",
+      "clearance_level": 3,
+      "chunk_index": 26
+    }
+  },
+  {
+    "id": "sales_q1-0",
+    "text": "Q1 sales for North region (2024-Q1): revenue=$2450000, units_sold=12400, yoy_growth=8.2%, top_deal=$420000 by Maria Garcia.",
+    "metadata": {
+      "source_id": "sales_q1.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "sales_q1-1",
+    "text": "Q1 sales for South region (2024-Q1): revenue=$1890000, units_sold=9800, yoy_growth=5.1%, top_deal=$310000 by Rachel Adams.",
+    "metadata": {
+      "source_id": "sales_q1.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "sales_q1-2",
+    "text": "Q1 sales for East region (2024-Q1): revenue=$3120000, units_sold=15600, yoy_growth=12.4%, top_deal=$580000 by Emily Clark.",
+    "metadata": {
+      "source_id": "sales_q1.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "sales_q1-3",
+    "text": "Q1 sales for West region (2024-Q1): revenue=$2780000, units_sold=14100, yoy_growth=9.7%, top_deal=$490000 by Maria Garcia.",
+    "metadata": {
+      "source_id": "sales_q1.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "sales_q2-0",
+    "text": "Q2 sales for North region (2024-Q2): revenue=$2680000, units_sold=13200, yoy_growth=9.4%, top_deal=$510000 by Maria Garcia.",
+    "metadata": {
+      "source_id": "sales_q2.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "sales_q2-1",
+    "text": "Q2 sales for South region (2024-Q2): revenue=$2010000, units_sold=10500, yoy_growth=6.3%, top_deal=$275000 by Rachel Adams.",
+    "metadata": {
+      "source_id": "sales_q2.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "sales_q2-2",
+    "text": "Q2 sales for East region (2024-Q2): revenue=$3350000, units_sold=16800, yoy_growth=7.4%, top_deal=$620000 by Emily Clark.",
+    "metadata": {
+      "source_id": "sales_q2.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "sales_q2-3",
+    "text": "Q2 sales for West region (2024-Q2): revenue=$3060000, units_sold=15400, yoy_growth=10.1%, top_deal=$530000 by Maria Garcia.",
+    "metadata": {
+      "source_id": "sales_q2.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "projects-0",
+    "text": "Project API Gateway v3 (ID P001): department=Engineering, status=in_progress, lead=Bob Martinez, start=2024-01-15, target=2024-06-30, budget=$450000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "projects-1",
+    "text": "Project ML Recommendation Engine (ID P002): department=Engineering, status=in_progress, lead=Raj Krishnan, start=2024-02-01, target=2024-08-31, budget=$380000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "projects-2",
+    "text": "Project SOC 2 Recertification (ID P003): department=Security, status=completed, lead=Dave Okonkwo, start=2024-01-01, target=2024-03-31, budget=$120000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "projects-3",
+    "text": "Project Office Relocation Austin (ID P004): department=Operations, status=planning, lead=Thomas Wright, start=2024-04-01, target=2024-09-30, budget=$850000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "projects-4",
+    "text": "Project Q2 Marketing Campaign (ID P005): department=Sales, status=in_progress, lead=Emily Clark, start=2024-03-15, target=2024-06-30, budget=$220000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "projects-5",
+    "text": "Project GDPR Data Mapping (ID P006): department=Legal, status=in_progress, lead=Laura Johnson, start=2024-02-15, target=2024-05-31, budget=$95000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "projects-6",
+    "text": "Project Benefits Platform Migration (ID P007): department=HR, status=planning, lead=Alice Chen, start=2024-05-01, target=2024-10-31, budget=$175000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "projects-7",
+    "text": "Project Payment System Upgrade (ID P008): department=Engineering, status=in_progress, lead=Kevin Zhang, start=2024-03-01, target=2024-07-31, budget=$520000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "projects-8",
+    "text": "Project Vendor Risk Assessment (ID P009): department=Security, status=in_progress, lead=Nadia Volkov, start=2024-01-15, target=2024-04-30, budget=$85000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "projects-9",
+    "text": "Project Annual Budget Planning FY25 (ID P010): department=Finance, status=planning, lead=Robert Taylor, start=2024-06-01, target=2024-09-30, budget=$60000.",
+    "metadata": {
+      "source_id": "projects.csv",
+      "source_type": "csv",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "expense_claims-0",
+    "text": "Expense claim EC001: Maria Garcia (Sales) spent $2340 on Travel on 2024-01-18. Status: approved. Approved by: Emily Clark.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "expense_claims-1",
+    "text": "Expense claim EC002: Bob Martinez (Engineering) spent $1850 on Conference on 2024-01-25. Status: approved. Approved by: Kevin Zhang.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "expense_claims-2",
+    "text": "Expense claim EC003: James Wilson (Engineering) spent $4500 on Software License on 2024-02-03. Status: approved. Approved by: Kevin Zhang.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "expense_claims-3",
+    "text": "Expense claim EC004: Rachel Adams (Sales) spent $780 on Client Entertainment on 2024-02-10. Status: approved. Approved by: Emily Clark.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "expense_claims-4",
+    "text": "Expense claim EC005: Michael Brown (Operations) spent $3200 on Hardware on 2024-02-15. Status: approved. Approved by: Thomas Wright.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "expense_claims-5",
+    "text": "Expense claim EC006: Dave Okonkwo (Security) spent $2100 on Training on 2024-02-22. Status: approved. Approved by: Nadia Volkov.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "expense_claims-6",
+    "text": "Expense claim EC007: Laura Johnson (Legal) spent $12500 on Legal Fees on 2024-03-01. Status: pending. Approved by: Christopher Reed.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "expense_claims-7",
+    "text": "Expense claim EC008: Priya Patel (Engineering) spent $1650 on Travel on 2024-03-05. Status: approved. Approved by: Bob Martinez.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "expense_claims-8",
+    "text": "Expense claim EC009: Raj Krishnan (Engineering) spent $8900 on GPU Cloud Credits on 2024-03-10. Status: approved. Approved by: Kevin Zhang.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "expense_claims-9",
+    "text": "Expense claim EC010: Maria Garcia (Sales) spent $1920 on Travel on 2024-03-18. Status: approved. Approved by: Emily Clark.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "expense_claims-10",
+    "text": "Expense claim EC011: Mark Thompson (Operations) spent $450 on Office Supplies on 2024-03-20. Status: approved. Approved by: Thomas Wright.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "expense_claims-11",
+    "text": "Expense claim EC012: Sarah Lee (Finance) spent $2800 on Conference on 2024-03-25. Status: pending. Approved by: Robert Taylor.",
+    "metadata": {
+      "source_id": "expense_claims.csv",
+      "source_type": "csv",
+      "department": "finance",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "vendors-0",
+    "text": "Vendor Amazon Web Services (ID V001): category=Cloud Infrastructure, contract=$1250000, period=2024-01-01 to 2024-12-31, risk_tier=low, owner=Engineering.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "vendors-1",
+    "text": "Vendor CrowdStrike (ID V002): category=Endpoint Security, contract=$185000, period=2024-01-01 to 2024-12-31, risk_tier=low, owner=Security.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "vendors-2",
+    "text": "Vendor Okta (ID V003): category=Identity Management, contract=$96000, period=2024-01-01 to 2024-12-31, risk_tier=low, owner=Security.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "vendors-3",
+    "text": "Vendor Datadog (ID V004): category=Monitoring, contract=$135000, period=2024-01-01 to 2024-12-31, risk_tier=medium, owner=Engineering.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "vendors-4",
+    "text": "Vendor Stripe (ID V005): category=Payment Processing, contract=$variable, period=2023-06-01 to 2025-05-31, risk_tier=low, owner=Finance.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "vendors-5",
+    "text": "Vendor Microsoft (ID V006): category=Productivity Suite, contract=$187000, period=2024-01-01 to 2024-12-31, risk_tier=low, owner=Operations.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "vendors-6",
+    "text": "Vendor GitHub (ID V007): category=Source Code Hosting, contract=$72000, period=2024-01-01 to 2024-12-31, risk_tier=medium, owner=Engineering.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "vendors-7",
+    "text": "Vendor CyberEdge Consulting (ID V008): category=Penetration Testing, contract=$85000, period=2024-01-01 to 2024-12-31, risk_tier=medium, owner=Security.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "vendors-8",
+    "text": "Vendor Meridian Compliance (ID V009): category=Audit Services, contract=$120000, period=2024-01-01 to 2024-06-30, risk_tier=low, owner=Legal.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "vendors-9",
+    "text": "Vendor Twilio (ID V010): category=Communications, contract=$45000, period=2024-01-01 to 2024-12-31, risk_tier=medium, owner=Engineering.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "vendors-10",
+    "text": "Vendor NetApp (ID V011): category=Storage, contract=$68000, period=2023-07-01 to 2025-06-30, risk_tier=low, owner=Operations.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "vendors-11",
+    "text": "Vendor PagerDuty (ID V012): category=Incident Management, contract=$42000, period=2024-01-01 to 2024-12-31, risk_tier=low, owner=Engineering.",
+    "metadata": {
+      "source_id": "vendors.csv",
+      "source_type": "csv",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "access_reviews-0",
+    "text": "Access review AR001: John Doe (ID 101) has write access to GitHub Enterprise. Reviewed by Kevin Zhang on 2024-03-15. Status: approved. Standard dev access",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "access_reviews-1",
+    "text": "Access review AR002: Bob Martinez (ID 104) has admin access to AWS Production. Reviewed by Kevin Zhang on 2024-03-15. Status: approved. Senior engineer + on-call",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "access_reviews-2",
+    "text": "Access review AR003: James Wilson (ID 108) has admin access to AWS Production. Reviewed by Kevin Zhang on 2024-03-15. Status: approved. DevOps role requires admin",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "access_reviews-3",
+    "text": "Access review AR004: Dave Okonkwo (ID 106) has admin access to SIEM Dashboard. Reviewed by Nadia Volkov on 2024-03-16. Status: approved. Security analyst role",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "access_reviews-4",
+    "text": "Access review AR005: Michael Brown (ID 110) has admin access to Okta Admin. Reviewed by Thomas Wright on 2024-03-16. Status: approved. IT admin duties",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "access_reviews-5",
+    "text": "Access review AR006: Jane Smith (ID 102) has admin access to HR Portal. Reviewed by Alice Chen on 2024-03-17. Status: approved. HR specialist role",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "access_reviews-6",
+    "text": "Access review AR007: Maria Garcia (ID 107) has write access to Salesforce. Reviewed by Emily Clark on 2024-03-17. Status: approved. AE standard access",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "access_reviews-7",
+    "text": "Access review AR008: Amy Foster (ID 121) has write access to GitHub Enterprise. Reviewed by Kevin Zhang on 2024-03-18. Status: approved. QA engineer access",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "access_reviews-8",
+    "text": "Access review AR009: Raj Krishnan (ID 122) has write access to AWS Production. Reviewed by Kevin Zhang on 2024-03-18. Status: flagged. ML engineer does not need prod write - downgrade to read",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "access_reviews-9",
+    "text": "Access review AR010: Mark Thompson (ID 124) has read access to AWS Production. Reviewed by Thomas Wright on 2024-03-18. Status: revoked. Facilities role does not need AWS access",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "access_reviews-10",
+    "text": "Access review AR011: Laura Johnson (ID 113) has admin access to Legal Doc Vault. Reviewed by Christopher Reed on 2024-03-19. Status: approved. Compliance officer role",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "access_reviews-11",
+    "text": "Access review AR012: Sarah Lee (ID 111) has write access to Financial Systems. Reviewed by Robert Taylor on 2024-03-19. Status: approved. Accountant standard access",
+    "metadata": {
+      "source_id": "access_reviews.csv",
+      "source_type": "csv",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "audit_logs-0",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T08:12:00Z | event: login_success | user: alice | ip: 10.0.1.45 | resource: hr_portal | method: sso",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "audit_logs-1",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T08:15:00Z | event: login_success | user: bob | ip: 10.0.2.12 | resource: github | method: sso",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "audit_logs-2",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T08:30:00Z | event: document_access | user: alice | ip: 10.0.1.45 | resource: hr_portal/employee_records | action: read",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "audit_logs-3",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T08:45:00Z | event: login_failed | user: unknown | ip: 203.0.113.88 | resource: vpn_gateway | attempts: 3 | reason: invalid_credentials",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "audit_logs-4",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T09:01:00Z | event: login_failed | user: bob | ip: 10.0.2.12 | resource: deploy_console | reason: invalid_mfa",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "audit_logs-5",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T09:05:00Z | event: login_success | user: bob | ip: 10.0.2.12 | resource: deploy_console | method: mfa_retry",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "audit_logs-6",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T09:30:00Z | event: document_access | user: carol | ip: 10.0.3.77 | resource: finance_reports/Q1_summary | action: read",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "audit_logs-7",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T09:45:00Z | event: config_change | user: james_wilson | ip: 10.0.2.30 | resource: terraform/kong_config | action: apply",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "audit_logs-8",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T10:00:00Z | event: login_success | user: carol | ip: 10.0.3.77 | resource: expense_tool | method: sso",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "audit_logs-9",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T10:15:00Z | event: login_failed | user: unknown | ip: 203.0.113.88 | resource: vpn_gateway | attempts: 5 | reason: brute_force_detected",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "audit_logs-10",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T10:20:00Z | event: ip_blocked | user: system | ip: 203.0.113.88 | resource: firewall | action: auto_block_24h",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "audit_logs-11",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T11:00:00Z | event: privilege_escalation_denied | user: guest | ip: 10.0.5.99 | resource: admin_panel | reason: insufficient_clearance",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "audit_logs-12",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T11:30:00Z | event: data_export | user: carol | ip: 10.0.3.77 | resource: finance_reports/Q1_revenue | action: csv_download | rows: 450",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 12
+    }
+  },
+  {
+    "id": "audit_logs-13",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T12:00:00Z | event: password_reset | user: mark_thompson | ip: 10.0.5.20 | resource: okta | method: self_service",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 13
+    }
+  },
+  {
+    "id": "audit_logs-14",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T13:15:00Z | event: login_success | user: raj_krishnan | ip: 10.0.2.55 | resource: aws_console | method: sso",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 14
+    }
+  },
+  {
+    "id": "audit_logs-15",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T14:00:00Z | event: access_review_completed | user: kevin_zhang | ip: 10.0.2.10 | resource: access_review_tool | reviews_completed: 8",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 15
+    }
+  },
+  {
+    "id": "audit_logs-16",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T14:30:00Z | event: login_failed | user: unknown | ip: 198.51.100.44 | resource: webmail | attempts: 2 | reason: invalid_credentials",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 16
+    }
+  },
+  {
+    "id": "audit_logs-17",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T15:00:00Z | event: permission_change | user: nadia_volkov | ip: 10.0.4.10 | resource: aws_iam | action: revoke_prod_write | target_user: raj_krishnan",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 17
+    }
+  },
+  {
+    "id": "audit_logs-18",
+    "text": "[audit_logs.json] timestamp: 2024-03-15T15:30:00Z | event: document_access | user: laura_johnson | ip: 10.0.6.15 | resource: legal_vault/nda_templates | action: read",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 18
+    }
+  },
+  {
+    "id": "audit_logs-19",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T07:22:00Z | event: login_success | user: dave | ip: 10.0.4.33 | resource: siem_dashboard | method: hardware_key",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 19
+    }
+  },
+  {
+    "id": "audit_logs-20",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T08:00:00Z | event: login_success | user: nadia_volkov | ip: 10.0.4.10 | resource: siem_dashboard | method: hardware_key",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 20
+    }
+  },
+  {
+    "id": "audit_logs-21",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T08:30:00Z | event: scan_initiated | user: alex_rivera | ip: 10.0.4.22 | resource: vulnerability_scanner | target: production_subnet",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 21
+    }
+  },
+  {
+    "id": "audit_logs-22",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T09:00:00Z | event: backup_completed | user: system | ip: 10.0.1.1 | resource: postgresql_primary | action: snapshot | size_gb: 145",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 22
+    }
+  },
+  {
+    "id": "audit_logs-23",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T10:00:00Z | event: login_failed | user: unknown | ip: 198.51.100.44 | resource: vpn_gateway | attempts: 4 | reason: invalid_credentials",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 23
+    }
+  },
+  {
+    "id": "audit_logs-24",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T10:15:00Z | event: ip_blocked | user: system | ip: 198.51.100.44 | resource: firewall | action: auto_block_24h",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 24
+    }
+  },
+  {
+    "id": "audit_logs-25",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T11:00:00Z | event: deploy_initiated | user: bob | ip: 10.0.2.12 | resource: api-gateway | action: canary_5pct | version: v3.2.1",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 25
+    }
+  },
+  {
+    "id": "audit_logs-26",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T11:15:00Z | event: deploy_promoted | user: bob | ip: 10.0.2.12 | resource: api-gateway | action: promote_100pct | version: v3.2.1",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 26
+    }
+  },
+  {
+    "id": "audit_logs-27",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T12:00:00Z | event: certificate_renewal | user: system | ip: 10.0.1.1 | resource: lets_encrypt | domain: api.acme.corp | expires: 2024-06-14",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 27
+    }
+  },
+  {
+    "id": "audit_logs-28",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T14:00:00Z | event: document_access | user: alice | ip: 10.0.1.45 | resource: hr_portal/performance_reviews | action: write",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 28
+    }
+  },
+  {
+    "id": "audit_logs-29",
+    "text": "[audit_logs.json] timestamp: 2024-03-16T15:00:00Z | event: logout | user: alice | ip: 10.0.1.45 | resource: hr_portal | session_duration_min: 420",
+    "metadata": {
+      "source_id": "audit_logs.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 29
+    }
+  },
+  {
+    "id": "alerts-0",
+    "text": "[alerts.json] alert_id: SEC-4401 | severity: high | timestamp: 2024-03-15T10:20:00Z | type: brute_force | source_ip: 203.0.113.88 | description: Multiple failed VPN login attempts from external IP. 5 failures in 90 seconds. IP auto-blocked for 24h. | status: investigating",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "alerts-1",
+    "text": "[alerts.json] alert_id: SEC-4402 | severity: medium | timestamp: 2024-03-15T09:05:00Z | type: auth_failure | user: bob | description: MFA failure on deploy console. User successfully authenticated on retry. | status: resolved",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "alerts-2",
+    "text": "[alerts.json] alert_id: SEC-4403 | severity: low | timestamp: 2024-03-16T08:00:00Z | type: policy_violation | user: guest | description: Unauthorized admin panel access attempt blocked. Guest account attempted to reach admin_panel. | status: closed",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "alerts-3",
+    "text": "[alerts.json] alert_id: SEC-4404 | severity: high | timestamp: 2024-03-16T10:15:00Z | type: brute_force | source_ip: 198.51.100.44 | description: Repeated failed login attempts to VPN gateway from second external IP. 4 failures detected. IP blocked. | status: investigating",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "alerts-4",
+    "text": "[alerts.json] alert_id: SEC-4405 | severity: critical | timestamp: 2024-03-03T14:14:00Z | type: service_outage | service: api-gateway | description: API Gateway returning 100% 5xx errors. All customer-facing APIs down. P1 incident declared. | status: resolved",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "alerts-5",
+    "text": "[alerts.json] alert_id: SEC-4406 | severity: medium | timestamp: 2024-03-15T15:00:00Z | type: permission_change | user: nadia_volkov | description: Production write access revoked from raj_krishnan (ML Engineer). Access review finding. | status: resolved",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "alerts-6",
+    "text": "[alerts.json] alert_id: SEC-4407 | severity: medium | timestamp: 2024-03-18T10:00:00Z | type: access_anomaly | user: mark_thompson | description: Facilities coordinator attempted to access AWS production console. Access denied and flagged. | status: resolved",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "alerts-7",
+    "text": "[alerts.json] alert_id: SEC-4408 | severity: low | timestamp: 2024-03-15T14:30:00Z | type: auth_failure | source_ip: 198.51.100.44 | description: Failed webmail login from external IP. No account compromise detected. | status: closed",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "alerts-8",
+    "text": "[alerts.json] alert_id: SEC-4409 | severity: medium | timestamp: 2024-03-10T09:45:00Z | type: data_exfiltration_risk | user: carol | description: Large CSV export from finance reports (450 rows). Within normal analyst activity but logged for audit. | status: closed",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "alerts-9",
+    "text": "[alerts.json] alert_id: SEC-4410 | severity: high | timestamp: 2024-02-18T08:03:00Z | type: auth_outage | service: user-service | description: Authentication failures across all clients. Okta certificate mismatch in user-service configuration. | status: resolved",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "alerts-10",
+    "text": "[alerts.json] alert_id: SEC-4411 | severity: low | timestamp: 2024-03-16T08:30:00Z | type: scan_activity | user: alex_rivera | description: Authorized vulnerability scan initiated against production subnet by security engineer. | status: closed",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "alerts-11",
+    "text": "[alerts.json] alert_id: SEC-4412 | severity: medium | timestamp: 2024-03-22T16:50:00Z | type: service_degradation | service: payment-service | description: Stripe webhook delivery delays. Payment confirmations delayed by 15-45 minutes during flash sale. | status: resolved",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "alerts-12",
+    "text": "[alerts.json] alert_id: SEC-4413 | severity: low | timestamp: 2024-03-15T12:00:00Z | type: password_reset | user: mark_thompson | description: Self-service password reset completed via Okta. No suspicious indicators. | status: closed",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 12
+    }
+  },
+  {
+    "id": "alerts-13",
+    "text": "[alerts.json] alert_id: SEC-4414 | severity: high | timestamp: 2024-03-20T22:15:00Z | type: cert_expiry_warning | service: internal-api | description: TLS certificate for internal-api.acme.internal expiring in 7 days. Auto-renewal scheduled. | status: resolved",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 13
+    }
+  },
+  {
+    "id": "alerts-14",
+    "text": "[alerts.json] alert_id: SEC-4415 | severity: medium | timestamp: 2024-03-25T11:00:00Z | type: phishing_attempt | user: priya_patel | description: Suspicious email flagged by CrowdStrike. Link redirected to credential harvesting page. Email quarantined. | status: investigating",
+    "metadata": {
+      "source_id": "alerts.json",
+      "source_type": "json",
+      "department": "security",
+      "clearance_level": 2,
+      "chunk_index": 14
+    }
+  },
+  {
+    "id": "api_access_logs-0",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T08:00:00Z | method: GET | endpoint: /api/v2/users/me | status: 200 | latency_ms: 45 | client: web_app | user_id: 101",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "api_access_logs-1",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T08:01:00Z | method: POST | endpoint: /api/v2/orders | status: 201 | latency_ms: 230 | client: web_app | user_id: customer_8834",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "api_access_logs-2",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T08:05:00Z | method: GET | endpoint: /api/v2/products/search | status: 200 | latency_ms: 120 | client: mobile_ios | user_id: customer_4421",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "api_access_logs-3",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T08:10:00Z | method: POST | endpoint: /api/v2/payments | status: 200 | latency_ms: 850 | client: web_app | user_id: customer_8834",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "api_access_logs-4",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T08:12:00Z | method: GET | endpoint: /api/v1/reports | status: 500 | latency_ms: 5200 | client: internal_tool | user_id: 111 | error: database_timeout",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "api_access_logs-5",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T09:00:00Z | method: GET | endpoint: /api/v2/orders/ORD-9921 | status: 200 | latency_ms: 67 | client: web_app | user_id: customer_8834",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "api_access_logs-6",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T09:30:00Z | method: POST | endpoint: /api/v2/orders | status: 429 | latency_ms: 12 | client: bot_scraper | user_id: anonymous | error: rate_limited",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "api_access_logs-7",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T10:00:00Z | method: DELETE | endpoint: /api/v2/users/12345 | status: 403 | latency_ms: 8 | client: web_app | user_id: 101 | error: insufficient_permissions",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "api_access_logs-8",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T10:30:00Z | method: GET | endpoint: /api/v2/analytics/dashboard | status: 200 | latency_ms: 340 | client: internal_tool | user_id: 122",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "api_access_logs-9",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T11:00:00Z | method: PUT | endpoint: /api/v2/users/me/preferences | status: 200 | latency_ms: 55 | client: mobile_android | user_id: customer_5512",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "api_access_logs-10",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T12:00:00Z | method: POST | endpoint: /api/v2/notifications/send | status: 202 | latency_ms: 15 | client: order_service | user_id: service_account",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "api_access_logs-11",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T14:12:00Z | method: GET | endpoint: /api/v2/health | status: 503 | latency_ms: 30000 | client: monitoring | user_id: datadog | error: gateway_misconfiguration",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "api_access_logs-12",
+    "text": "[api_access_logs.json] timestamp: 2024-03-15T14:59:00Z | method: GET | endpoint: /api/v2/health | status: 200 | latency_ms: 12 | client: monitoring | user_id: datadog",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 12
+    }
+  },
+  {
+    "id": "api_access_logs-13",
+    "text": "[api_access_logs.json] timestamp: 2024-03-16T06:00:00Z | method: POST | endpoint: /api/v2/search/reindex | status: 200 | latency_ms: 45000 | client: cron_job | user_id: service_account",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 13
+    }
+  },
+  {
+    "id": "api_access_logs-14",
+    "text": "[api_access_logs.json] timestamp: 2024-03-16T11:15:00Z | method: GET | endpoint: /api/v2/health | status: 200 | latency_ms: 8 | client: monitoring | user_id: datadog",
+    "metadata": {
+      "source_id": "api_access_logs.json",
+      "source_type": "json",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 14
+    }
+  },
+  {
+    "id": "system_events-0",
+    "text": "[system_events.json] timestamp: 2024-03-15T00:00:00Z | type: backup | service: postgresql_primary | status: success | size_gb: 142 | duration_min: 23",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "system_events-1",
+    "text": "[system_events.json] timestamp: 2024-03-15T00:30:00Z | type: backup | service: redis_cluster | status: success | size_gb: 8 | duration_min: 2",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "system_events-2",
+    "text": "[system_events.json] timestamp: 2024-03-15T01:00:00Z | type: log_rotation | service: nginx | status: success | files_rotated: 14",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "system_events-3",
+    "text": "[system_events.json] timestamp: 2024-03-15T02:00:00Z | type: cron | service: analytics_etl | status: success | records_processed: 284000 | duration_min: 47",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "system_events-4",
+    "text": "[system_events.json] timestamp: 2024-03-15T03:00:00Z | type: certificate_check | service: cert_monitor | status: success | certs_checked: 18 | expiring_soon: 1",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "system_events-5",
+    "text": "[system_events.json] timestamp: 2024-03-15T06:00:00Z | type: health_check | service: all_tier1 | status: success | services_healthy: 5 | services_degraded: 0",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "system_events-6",
+    "text": "[system_events.json] timestamp: 2024-03-15T14:12:00Z | type: alert_triggered | service: api-gateway | status: critical | message: Error rate 100% on /api/v2/* endpoints",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "system_events-7",
+    "text": "[system_events.json] timestamp: 2024-03-15T14:59:00Z | type: recovery | service: api-gateway | status: success | message: Traffic restored after Terraform rollback",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "system_events-8",
+    "text": "[system_events.json] timestamp: 2024-03-16T00:00:00Z | type: backup | service: postgresql_primary | status: success | size_gb: 145 | duration_min: 25",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "system_events-9",
+    "text": "[system_events.json] timestamp: 2024-03-16T02:00:00Z | type: cron | service: analytics_etl | status: success | records_processed: 291000 | duration_min: 49",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "system_events-10",
+    "text": "[system_events.json] timestamp: 2024-03-16T06:00:00Z | type: health_check | service: all_tier1 | status: success | services_healthy: 5 | services_degraded: 0",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "system_events-11",
+    "text": "[system_events.json] timestamp: 2024-03-16T08:30:00Z | type: scan | service: vulnerability_scanner | status: running | target: 10.0.0.0/16 | initiated_by: alex_rivera",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "system_events-12",
+    "text": "[system_events.json] timestamp: 2024-03-16T10:30:00Z | type: scan | service: vulnerability_scanner | status: completed | findings_critical: 0 | findings_high: 0 | findings_medium: 3 | findings_low: 7",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 12
+    }
+  },
+  {
+    "id": "system_events-13",
+    "text": "[system_events.json] timestamp: 2024-03-16T11:15:00Z | type: deploy | service: api-gateway | status: success | version: v3.2.1 | deploy_method: canary | deployed_by: bob",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 13
+    }
+  },
+  {
+    "id": "system_events-14",
+    "text": "[system_events.json] timestamp: 2024-03-16T12:00:00Z | type: certificate_renewal | service: lets_encrypt | status: success | domain: api.acme.corp | new_expiry: 2024-06-14",
+    "metadata": {
+      "source_id": "system_events.json",
+      "source_type": "json",
+      "department": "operations",
+      "clearance_level": 2,
+      "chunk_index": 14
+    }
+  },
+  {
+    "id": "sql-departments-0",
+    "text": "[schema.sql] SQL record in table 'departments': 1, 'Engineering', 'Kevin Zhang', 18500000.00, 42",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "sql-departments-1",
+    "text": "[schema.sql] SQL record in table 'departments': 2, 'HR', 'Alice Chen', 5800000.00, 8",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "sql-departments-2",
+    "text": "[schema.sql] SQL record in table 'departments': 3, 'Finance', 'Robert Taylor', 3500000.00, 6",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "sql-departments-3",
+    "text": "[schema.sql] SQL record in table 'departments': 4, 'Security', 'Nadia Volkov', 4200000.00, 5",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "sql-departments-4",
+    "text": "[schema.sql] SQL record in table 'departments': 5, 'Sales', 'Emily Clark', 12300000.00, 15",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "sql-departments-5",
+    "text": "[schema.sql] SQL record in table 'departments': 6, 'Operations', 'Thomas Wright', 3900000.00, 7",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "sql-departments-6",
+    "text": "[schema.sql] SQL record in table 'departments': 7, 'Legal', 'Jennifer Wu', 3500000.00, 4",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "sql-departments-7",
+    "text": "[schema.sql] SQL record in table 'departments': 8, 'Executive', 'Christopher Reed', NULL, 3",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "sql-service_catalog-8",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-001', 'User Service', 'Engineering', 'Tier-1', 'active', 99.95, 4200.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "sql-service_catalog-9",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-002', 'Order Service', 'Engineering', 'Tier-1', 'active', 99.95, 6800.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "sql-service_catalog-10",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-003', 'Payment Service', 'Engineering', 'Tier-1', 'active', 99.99, 8500.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "sql-service_catalog-11",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-004', 'Notification Service', 'Engineering', 'Tier-2', 'active', 99.90, 2100.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "sql-service_catalog-12",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-005', 'Analytics Service', 'Engineering', 'Tier-2', 'active', 99.80, 12400.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 12
+    }
+  },
+  {
+    "id": "sql-service_catalog-13",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-006', 'Search Service', 'Engineering', 'Tier-2', 'active', 99.90, 5600.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 13
+    }
+  },
+  {
+    "id": "sql-service_catalog-14",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-007', 'ML Recommendation', 'Engineering', 'Tier-3', 'beta', 99.50, 18200.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 14
+    }
+  },
+  {
+    "id": "sql-service_catalog-15",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-008', 'API Gateway', 'Engineering', 'Tier-1', 'active', 99.99, 3400.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 15
+    }
+  },
+  {
+    "id": "sql-service_catalog-16",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-009', 'CI/CD Pipeline', 'Engineering', 'Tier-2', 'active', 99.80, 2800.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 16
+    }
+  },
+  {
+    "id": "sql-service_catalog-17",
+    "text": "[schema.sql] SQL record in table 'service_catalog': 'SVC-010', 'SIEM Platform', 'Security', 'Tier-1', 'active', 99.95, 7500.00",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 17
+    }
+  },
+  {
+    "id": "sql-incident_log-18",
+    "text": "[schema.sql] SQL record in table 'incident_log': 'INC-2401', 'P1', 'SVC-008', 'API Gateway total outage', '2024-03-03 14:12:00', '2024-03-03 14:59:00', 'Misconfigured rate limit rule in Kong', 2, 47, 'James Wilson'",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 18
+    }
+  },
+  {
+    "id": "sql-incident_log-19",
+    "text": "[schema.sql] SQL record in table 'incident_log': 'INC-2402', 'P2', 'SVC-005', 'Analytics pipeline lag >2h', '2024-03-10 09:30:00', '2024-03-10 11:15:00', 'Kafka consumer group rebalance storm', 15, 105, 'Raj Krishnan'",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 19
+    }
+  },
+  {
+    "id": "sql-incident_log-20",
+    "text": "[schema.sql] SQL record in table 'incident_log': 'INC-2403', 'P3', 'SVC-006', 'Search index stale for 4h', '2024-03-15 06:00:00', '2024-03-15 10:20:00', 'Elasticsearch reindex job failed silently', 45, 260, 'John Doe'",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 20
+    }
+  },
+  {
+    "id": "sql-incident_log-21",
+    "text": "[schema.sql] SQL record in table 'incident_log': 'INC-2404', 'P2', 'SVC-003', 'Payment webhook delivery delays', '2024-03-22 16:45:00', '2024-03-22 18:30:00', 'Stripe webhook queue backlog during flash sale', 10, 105, 'Bob Martinez'",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 21
+    }
+  },
+  {
+    "id": "sql-incident_log-22",
+    "text": "[schema.sql] SQL record in table 'incident_log': 'INC-2405', 'P1', 'SVC-001', 'User auth failures across all clients', '2024-02-18 08:00:00', '2024-02-18 08:22:00', 'Okta certificate rotation missed in user-service config', 3, 22, 'Kevin Zhang'",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 22
+    }
+  },
+  {
+    "id": "sql-incident_log-23",
+    "text": "[schema.sql] SQL record in table 'incident_log': 'INC-2406', 'P3', 'SVC-009', 'CI builds failing on self-hosted runner', '2024-02-25 13:00:00', '2024-02-25 14:30:00', 'Disk space exhaustion on runner-03', 30, 90, 'James Wilson'",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 23
+    }
+  },
+  {
+    "id": "sql-ddl-0",
+    "text": "[schema.sql] Database schema: CREATE TABLE departments (\n    dept_id INTEGER PRIMARY KEY,\n    dept_name VARCHAR(50) NOT NULL,\n    dept_head VARCHAR(100),\n    budget_usd DECIMAL(12,2),\n    headcount INTEGER\n)",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 100
+    }
+  },
+  {
+    "id": "sql-ddl-1",
+    "text": "[schema.sql] Database schema: CREATE TABLE service_catalog (\n    service_id VARCHAR(20) PRIMARY KEY,\n    service_name VARCHAR(100) NOT NULL,\n    owner_dept VARCHAR(50),\n    tier VARCHAR(10),\n    status VARCHAR(20),\n    slo_availability DECIMAL(5,2),\n    monthly_cost_usd DECIMAL(10,2)\n)",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 101
+    }
+  },
+  {
+    "id": "sql-ddl-2",
+    "text": "[schema.sql] Database schema: CREATE TABLE incident_log (\n    incident_id VARCHAR(20) PRIMARY KEY,\n    severity VARCHAR(5),\n    service_id VARCHAR(20),\n    title VARCHAR(200),\n    opened_at TIMESTAMP,\n    resolved_at TIMESTAMP,\n    root_cause TEXT,\n    ttd_minutes INTEGER,\n    ttr_minutes INTEGER,\n    owner VARCHAR(100)\n)",
+    "metadata": {
+      "source_id": "schema.sql",
+      "source_type": "sql",
+      "department": "engineering",
+      "clearance_level": 2,
+      "chunk_index": 102
+    }
+  },
+  {
+    "id": "policy-class-1",
+    "text": "[access_policies.json] Data classification level 1 (Public): Freely accessible to all employees and in some cases external parties. Examples: public_faq.txt, company website content.",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "policy-class-2",
+    "text": "[access_policies.json] Data classification level 2 (Internal): Accessible to authenticated employees in relevant departments. Examples: engineering_runbook.txt, operations_it_inventory.txt, security_policy.txt.",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "policy-class-3",
+    "text": "[access_policies.json] Data classification level 3 (Confidential): Restricted to specific roles. Contains PII, financial details, or strategic data. Examples: employees.csv, finance_quarterly_report.txt, hr_performance_review.txt.",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "policy-class-4",
+    "text": "[access_policies.json] Data classification level 4 (Restricted): Highest sensitivity. Requires named access approval. Examples: security_penetration_test.txt, encryption keys, board strategy documents.",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "policy-dept-hr",
+    "text": "[access_policies.json] Access policy for hr: can access ['hr', 'public'], restricted from ['engineering', 'finance', 'security']. HR can view employee PII and salary data",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "policy-dept-engineering",
+    "text": "[access_policies.json] Access policy for engineering: can access ['engineering', 'public'], restricted from ['hr', 'finance', 'security']. Engineers can access runbooks, architecture docs, and public knowledge base",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "policy-dept-finance",
+    "text": "[access_policies.json] Access policy for finance: can access ['finance', 'public'], restricted from ['hr', 'engineering', 'security']. Finance accesses revenue data, budgets, and expense records",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "policy-dept-security",
+    "text": "[access_policies.json] Access policy for security: can access ['security', 'public'], restricted from ['hr', 'finance', 'engineering']. Security team accesses audit logs, alerts, and vulnerability findings",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "policy-dept-operations",
+    "text": "[access_policies.json] Access policy for operations: can access ['operations', 'public'], restricted from ['hr', 'finance', 'security']. Ops manages IT inventory and business continuity plans",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "policy-dept-legal",
+    "text": "[access_policies.json] Access policy for legal: can access ['legal', 'public'], restricted from ['hr', 'finance', 'security']. Legal accesses contracts, compliance docs, and NDA templates",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "policy-dept-public",
+    "text": "[access_policies.json] Access policy for public: can access ['public'], restricted from ['hr', 'engineering', 'finance', 'security', 'operations', 'legal']. Base-level employees see only public FAQ and general information",
+    "metadata": {
+      "source_id": "access_policies.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "registry-HR-POL-2024-001",
+    "text": "[document_registry.json] Document: HR Leave Policy (ID: HR-POL-2024-001) file=hr_leave_policy.txt, department=hr, clearance=3, owner=Alice Chen, updated=2024-01-15, tags=['leave', 'maternity', 'paternity', 'sick', 'annual'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 0
+    }
+  },
+  {
+    "id": "registry-HR-ONB-2024-005",
+    "text": "[document_registry.json] Document: Employee Onboarding Handbook (ID: HR-ONB-2024-005) file=hr_onboarding_handbook.txt, department=hr, clearance=2, owner=Alice Chen, updated=2024-02-10, tags=['onboarding', 'benefits', 'probation', 'remote'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 1
+    }
+  },
+  {
+    "id": "registry-HR-PRF-2024-009",
+    "text": "[document_registry.json] Document: Performance Review Policy (ID: HR-PRF-2024-009) file=hr_performance_review.txt, department=hr, clearance=3, owner=Alice Chen, updated=2024-03-01, tags=['performance', 'review', 'promotion', 'compensation'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 2
+    }
+  },
+  {
+    "id": "registry-ENG-RB-2024-014",
+    "text": "[document_registry.json] Document: Engineering Deployment Runbook (ID: ENG-RB-2024-014) file=engineering_runbook.txt, department=engineering, clearance=2, owner=Kevin Zhang, updated=2024-01-20, tags=['deploy', 'rollback', 'kubernetes', 'oncall'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 3
+    }
+  },
+  {
+    "id": "registry-ENG-ARCH-2024-022",
+    "text": "[document_registry.json] Document: System Architecture Overview (ID: ENG-ARCH-2024-022) file=engineering_architecture.txt, department=engineering, clearance=2, owner=Kevin Zhang, updated=2024-02-15, tags=['microservices', 'kafka', 'postgresql', 'aws'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 4
+    }
+  },
+  {
+    "id": "registry-ENG-PM-2024-031",
+    "text": "[document_registry.json] Document: API Gateway Outage Postmortem (ID: ENG-PM-2024-031) file=engineering_incident_postmortem.txt, department=engineering, clearance=2, owner=James Wilson, updated=2024-03-10, tags=['incident', 'postmortem', 'outage', 'kong'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 5
+    }
+  },
+  {
+    "id": "registry-FIN-BUD-2024-007",
+    "text": "[document_registry.json] Document: Annual Budget and Expense Policy (ID: FIN-BUD-2024-007) file=finance_budget_policy.txt, department=finance, clearance=2, owner=Robert Taylor, updated=2024-01-10, tags=['budget', 'expense', 'travel', 'vendor'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 6
+    }
+  },
+  {
+    "id": "registry-FIN-QR-2024-Q1",
+    "text": "[document_registry.json] Document: Q1 2024 Financial Summary (ID: FIN-QR-2024-Q1) file=finance_quarterly_report.txt, department=finance, clearance=3, owner=Robert Taylor, updated=2024-04-05, tags=['revenue', 'ebitda', 'mrr', 'forecast'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 7
+    }
+  },
+  {
+    "id": "registry-SEC-POL-2024-002",
+    "text": "[document_registry.json] Document: Information Security Policy (ID: SEC-POL-2024-002) file=security_policy.txt, department=security, clearance=2, owner=Nadia Volkov, updated=2024-01-05, tags=['access', 'password', 'classification', 'incident'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 8
+    }
+  },
+  {
+    "id": "registry-SEC-PT-2024-R01",
+    "text": "[document_registry.json] Document: Q1 Penetration Test Report (ID: SEC-PT-2024-R01) file=security_penetration_test.txt, department=security, clearance=3, owner=Nadia Volkov, updated=2024-03-15, tags=['pentest', 'vulnerability', 'sql_injection', 'phishing'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 9
+    }
+  },
+  {
+    "id": "registry-LEG-AUD-2024-003",
+    "text": "[document_registry.json] Document: Q1 Compliance Audit Summary (ID: LEG-AUD-2024-003) file=compliance_audit.txt, department=public, clearance=2, owner=Laura Johnson, updated=2024-04-01, tags=['soc2', 'gdpr', 'encryption', 'audit'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 10
+    }
+  },
+  {
+    "id": "registry-LEG-RET-2024-011",
+    "text": "[document_registry.json] Document: Data Retention and Disposal Policy (ID: LEG-RET-2024-011) file=compliance_data_retention.txt, department=public, clearance=2, owner=Laura Johnson, updated=2024-02-20, tags=['retention', 'disposal', 'legal_hold', 'gdpr'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 11
+    }
+  },
+  {
+    "id": "registry-OPS-INV-2024-008",
+    "text": "[document_registry.json] Document: IT Asset and Operations Inventory (ID: OPS-INV-2024-008) file=operations_it_inventory.txt, department=operations, clearance=2, owner=Thomas Wright, updated=2024-03-20, tags=['hardware', 'software', 'licenses', 'cloud'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 12
+    }
+  },
+  {
+    "id": "registry-OPS-BCP-2024-016",
+    "text": "[document_registry.json] Document: Business Continuity and DR Plan (ID: OPS-BCP-2024-016) file=operations_business_continuity.txt, department=operations, clearance=2, owner=Thomas Wright, updated=2024-02-25, tags=['dr', 'backup', 'rto', 'rpo'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 13
+    }
+  },
+  {
+    "id": "registry-PUB-FAQ-2024",
+    "text": "[document_registry.json] Document: Employee FAQ (ID: PUB-FAQ-2024) file=public_faq.txt, department=public, clearance=1, owner=HR Department, updated=2024-01-05, tags=['faq', 'office', 'holidays', 'parking'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 14
+    }
+  },
+  {
+    "id": "registry-LEG-NDA-2024-T01",
+    "text": "[document_registry.json] Document: Standard NDA Template (ID: LEG-NDA-2024-T01) file=legal_nda_template.txt, department=legal, clearance=2, owner=Jennifer Wu, updated=2024-01-20, tags=['nda', 'confidential', 'contract', 'legal'].",
+    "metadata": {
+      "source_id": "document_registry.json",
+      "source_type": "metadata",
+      "department": "public",
+      "clearance_level": 1,
+      "chunk_index": 15
+    }
+  }
+]

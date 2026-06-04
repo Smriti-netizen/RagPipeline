@@ -1,0 +1,37 @@
+ACME Corp — Q1 2024 Financial Summary (Confidential)
+Document ID: FIN-QR-2024-Q1 | Department: Finance | Clearance: Level 3
+
+REVENUE
+Total Q1 revenue: $10,240,000 (up 8.9% YoY from $9,400,000 in Q1 2023).
+Product revenue: $7,680,000 (75% of total).
+Services revenue: $2,560,000 (25% of total).
+Largest deal closed: Vertex Industries — $1.2M annual contract.
+
+EXPENSES
+Total Q1 operating expenses: $8,150,000.
+Gross margin: 32.1%.
+EBITDA: $2,090,000 (20.4% margin).
+Headcount cost: $5,900,000 (72.4% of opex).
+Infrastructure cost: $1,250,000 (15.3% of opex).
+
+CASH POSITION
+Cash and equivalents at end of Q1: $14.8M.
+Accounts receivable: $3.2M (DSO: 38 days, within target of 45).
+Operating cash flow: +$1.6M.
+
+KEY METRICS
+MRR: $3,413,000 (up from $3,133,000 in Q4 2023).
+Customer count: 847 (net +42 from Q4).
+Churn rate: 2.1% (below 3% target).
+NRR: 112%.
+ARR run-rate: $40.96M.
+
+RISKS
+Two large enterprise renewals ($800K combined) coming due in Q2.
+Infrastructure costs trending 12% above budget due to GPU compute for ML workloads.
+
+OUTLOOK
+Forecasting $11.1M revenue in Q2 based on pipeline and renewal schedule.
+Hiring plan: 14 new positions across Engineering (8), Sales (4), Security (2).
+
+PREPARED BY: CFO Office | Reviewed by: Board Finance Committee | Confidential

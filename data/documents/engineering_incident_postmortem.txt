@@ -1,0 +1,34 @@
+ACME Corp — Incident Postmortem: API Gateway Outage
+Document ID: ENG-PM-2024-031 | Department: Engineering | Clearance: Level 2
+
+INCIDENT SUMMARY
+Date: March 3, 2024
+Duration: 47 minutes (14:12 UTC to 14:59 UTC)
+Severity: P1 — Full service outage for all customer-facing APIs.
+Impact: Approximately 23,000 failed requests. Revenue impact estimated at $18,500.
+
+ROOT CAUSE
+A misconfigured rate limiting rule in Kong API Gateway blocked all authenticated traffic.
+The configuration change was pushed via Terraform without proper staging validation.
+The canary deployment step was skipped due to an incorrect CI/CD pipeline flag.
+
+TIMELINE
+14:08 — Engineer pushes Terraform change to production Kong cluster.
+14:12 — Monitoring alerts fire: 100% error rate on /api/v2/* endpoints.
+14:14 — On-call engineer acknowledges PagerDuty alert.
+14:22 — Root cause identified as rate limit misconfiguration.
+14:35 — Terraform rollback initiated.
+14:52 — Rollback completes, traffic begins recovering.
+14:59 — Full recovery confirmed. Error rate returns to baseline (<0.05%).
+
+CORRECTIVE ACTIONS
+1. All Kong configuration changes must go through staging first (enforced in CI).
+2. Terraform plan output now requires peer review before apply.
+3. Added synthetic traffic canary test that blocks deployment on 5xx responses.
+4. Updated runbook with Kong-specific rollback procedure.
+
+LESSONS LEARNED
+Skipping canary steps to "save time" caused a 47-minute outage.
+Automated safety checks are cheaper than incident recovery.
+
+REVIEWED BY: VP Engineering, SRE Lead | Status: Closed

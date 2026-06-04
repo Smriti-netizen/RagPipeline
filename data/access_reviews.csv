@@ -1,0 +1,13 @@
+review_id,employee_id,employee_name,system,access_level,review_date,reviewer,status,notes
+AR001,101,John Doe,GitHub Enterprise,write,2024-03-15,Kevin Zhang,approved,Standard dev access
+AR002,104,Bob Martinez,AWS Production,admin,2024-03-15,Kevin Zhang,approved,Senior engineer + on-call
+AR003,108,James Wilson,AWS Production,admin,2024-03-15,Kevin Zhang,approved,DevOps role requires admin
+AR004,106,Dave Okonkwo,SIEM Dashboard,admin,2024-03-16,Nadia Volkov,approved,Security analyst role
+AR005,110,Michael Brown,Okta Admin,admin,2024-03-16,Thomas Wright,approved,IT admin duties
+AR006,102,Jane Smith,HR Portal,admin,2024-03-17,Alice Chen,approved,HR specialist role
+AR007,107,Maria Garcia,Salesforce,write,2024-03-17,Emily Clark,approved,AE standard access
+AR008,121,Amy Foster,GitHub Enterprise,write,2024-03-18,Kevin Zhang,approved,QA engineer access
+AR009,122,Raj Krishnan,AWS Production,write,2024-03-18,Kevin Zhang,flagged,ML engineer does not need prod write - downgrade to read
+AR010,124,Mark Thompson,AWS Production,read,2024-03-18,Thomas Wright,revoked,Facilities role does not need AWS access
+AR011,113,Laura Johnson,Legal Doc Vault,admin,2024-03-19,Christopher Reed,approved,Compliance officer role
+AR012,111,Sarah Lee,Financial Systems,write,2024-03-19,Robert Taylor,approved,Accountant standard access

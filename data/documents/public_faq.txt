@@ -1,0 +1,38 @@
+ACME Corp — Employee FAQ (Public)
+Document ID: PUB-FAQ-2024 | Department: Public | Clearance: Level 1
+
+OFFICE HOURS
+Standard office hours are 9:00 AM to 5:00 PM local time, Monday through Friday.
+Core collaboration hours are 10 AM to 3 PM — all meetings should be scheduled within this window.
+
+IT SUPPORT
+For password resets and laptop issues, contact helpdesk@acme.corp or extension 4500.
+Expected response time is within 4 business hours.
+For urgent issues (cannot access production systems), call the IT emergency line: ext. 4511.
+
+GENERAL LEAVE QUESTIONS
+Employees should consult their manager for leave scheduling questions.
+Detailed leave policies are maintained by the HR department and may require HR access.
+To check your leave balance, log into hr-portal.acme.internal.
+
+COMPANY HOLIDAYS
+ACME observes 10 company-wide holidays per year. The calendar is published each December.
+2024 holidays include: New Year's Day, MLK Day, Presidents' Day, Memorial Day, Independence Day,
+Labor Day, Thanksgiving (2 days), Christmas Eve, Christmas Day.
+
+PARKING
+Employee parking is available in Garage B (badge access required).
+Visitor parking is in Lot C — guests must register at reception.
+EV charging stations are available on Level 2 of Garage B (first come, first served).
+
+CAFETERIA
+Open 7:30 AM to 2:00 PM, Monday through Friday.
+Free coffee and snacks available in all break rooms.
+Catered lunch every Wednesday.
+
+WELLNESS PROGRAM
+Gym membership subsidy: $50/month through the benefits portal.
+Annual flu shot clinic held in October.
+Employee Assistance Program (EAP): confidential counseling available 24/7 at 1-800-555-0123.
+
+CONTACT: general-info@acme.corp | Intranet: portal.acme.internal | Last updated: January 2024

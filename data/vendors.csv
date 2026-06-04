@@ -1,0 +1,13 @@
+vendor_id,vendor_name,category,contract_value_usd,contract_start,contract_end,risk_tier,department_owner
+V001,Amazon Web Services,Cloud Infrastructure,1250000,2024-01-01,2024-12-31,low,Engineering
+V002,CrowdStrike,Endpoint Security,185000,2024-01-01,2024-12-31,low,Security
+V003,Okta,Identity Management,96000,2024-01-01,2024-12-31,low,Security
+V004,Datadog,Monitoring,135000,2024-01-01,2024-12-31,medium,Engineering
+V005,Stripe,Payment Processing,variable,2023-06-01,2025-05-31,low,Finance
+V006,Microsoft,Productivity Suite,187000,2024-01-01,2024-12-31,low,Operations
+V007,GitHub,Source Code Hosting,72000,2024-01-01,2024-12-31,medium,Engineering
+V008,CyberEdge Consulting,Penetration Testing,85000,2024-01-01,2024-12-31,medium,Security
+V009,Meridian Compliance,Audit Services,120000,2024-01-01,2024-06-30,low,Legal
+V010,Twilio,Communications,45000,2024-01-01,2024-12-31,medium,Engineering
+V011,NetApp,Storage,68000,2023-07-01,2025-06-30,low,Operations
+V012,PagerDuty,Incident Management,42000,2024-01-01,2024-12-31,low,Engineering

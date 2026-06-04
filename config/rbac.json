@@ -1,0 +1,42 @@
+{
+  "users": {
+    "alice": { "role": "hr_manager", "name": "Alice Chen" },
+    "bob": { "role": "engineer", "name": "Bob Martinez" },
+    "carol": { "role": "finance_analyst", "name": "Carol Singh" },
+    "dave": { "role": "security_analyst", "name": "Dave Okonkwo" },
+    "thomas": { "role": "ops_manager", "name": "Thomas Wright" },
+    "laura": { "role": "legal_officer", "name": "Laura Johnson" },
+    "guest": { "role": "employee", "name": "Guest User" }
+  },
+  "roles": {
+    "hr_manager": {
+      "clearance_level": 3,
+      "departments": ["hr", "public"]
+    },
+    "engineer": {
+      "clearance_level": 2,
+      "departments": ["engineering", "public"]
+    },
+    "finance_analyst": {
+      "clearance_level": 3,
+      "departments": ["finance", "public"]
+    },
+    "security_analyst": {
+      "clearance_level": 3,
+      "departments": ["security", "public"]
+    },
+    "ops_manager": {
+      "clearance_level": 2,
+      "departments": ["operations", "public"]
+    },
+    "legal_officer": {
+      "clearance_level": 2,
+      "departments": ["legal", "public"]
+    },
+    "employee": {
+      "clearance_level": 1,
+      "departments": ["public"]
+    }
+  },
+  "sensitive_keywords": ["salary", "salaries", "ssn", "social security", "compensation", "payroll", "severance"]
+}

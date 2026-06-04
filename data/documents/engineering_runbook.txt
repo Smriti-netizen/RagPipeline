@@ -1,0 +1,35 @@
+ACME Corp — Engineering Deployment Runbook
+Document ID: ENG-RB-2024-014 | Department: Engineering | Clearance: Level 2
+
+DEPLOYMENT PROCEDURE
+1. Run pre-deploy checks: pytest, lint, security scan.
+2. Deploy to staging and verify health endpoints return 200.
+3. Execute canary release to 5% traffic for 15 minutes.
+4. If canary metrics are green, ramp to 25%, then 50%, then 100% at 10-minute intervals.
+5. Promote to production if error rate stays below 0.1%.
+
+ROLLBACK PROCEDURE
+If production error rate exceeds 1% or P99 latency exceeds 800ms:
+1. Immediately run: kubectl rollout undo deployment/api-gateway
+2. Verify previous revision is serving traffic within 2 minutes.
+3. Create a P1 incident ticket and notify #eng-oncall Slack channel.
+4. Post rollback summary in the incident channel within 30 minutes.
+
+ON-CALL ESCALATION
+P1 incidents: page primary on-call, escalate to engineering manager after 15 minutes.
+P2 incidents: Slack notification only, acknowledge within 30 minutes.
+P3 incidents: tracked in JIRA, no page required.
+
+INFRASTRUCTURE
+Production runs on AWS us-east-1 and eu-west-1 for geographic redundancy.
+Database: PostgreSQL 15 on RDS with multi-AZ failover.
+Cache: Redis 7.x cluster with 3 shards.
+CDN: CloudFront for static assets, 98.5% cache hit rate target.
+
+MONITORING STACK
+Datadog for metrics and APM.
+PagerDuty for incident routing.
+Grafana dashboards for real-time traffic visualization.
+SLO target: 99.95% availability for customer-facing APIs.
+
+CONTACT: eng-ops@acme.corp | On-call: #eng-oncall Slack | Last updated: January 2024

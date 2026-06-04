@@ -1,0 +1,17 @@
+[
+  {"timestamp": "2024-03-15T08:00:00Z", "method": "GET", "endpoint": "/api/v2/users/me", "status": 200, "latency_ms": 45, "client": "web_app", "user_id": "101"},
+  {"timestamp": "2024-03-15T08:01:00Z", "method": "POST", "endpoint": "/api/v2/orders", "status": 201, "latency_ms": 230, "client": "web_app", "user_id": "customer_8834"},
+  {"timestamp": "2024-03-15T08:05:00Z", "method": "GET", "endpoint": "/api/v2/products/search", "status": 200, "latency_ms": 120, "client": "mobile_ios", "user_id": "customer_4421"},
+  {"timestamp": "2024-03-15T08:10:00Z", "method": "POST", "endpoint": "/api/v2/payments", "status": 200, "latency_ms": 850, "client": "web_app", "user_id": "customer_8834"},
+  {"timestamp": "2024-03-15T08:12:00Z", "method": "GET", "endpoint": "/api/v1/reports", "status": 500, "latency_ms": 5200, "client": "internal_tool", "user_id": "111", "error": "database_timeout"},
+  {"timestamp": "2024-03-15T09:00:00Z", "method": "GET", "endpoint": "/api/v2/orders/ORD-9921", "status": 200, "latency_ms": 67, "client": "web_app", "user_id": "customer_8834"},
+  {"timestamp": "2024-03-15T09:30:00Z", "method": "POST", "endpoint": "/api/v2/orders", "status": 429, "latency_ms": 12, "client": "bot_scraper", "user_id": "anonymous", "error": "rate_limited"},
+  {"timestamp": "2024-03-15T10:00:00Z", "method": "DELETE", "endpoint": "/api/v2/users/12345", "status": 403, "latency_ms": 8, "client": "web_app", "user_id": "101", "error": "insufficient_permissions"},
+  {"timestamp": "2024-03-15T10:30:00Z", "method": "GET", "endpoint": "/api/v2/analytics/dashboard", "status": 200, "latency_ms": 340, "client": "internal_tool", "user_id": "122"},
+  {"timestamp": "2024-03-15T11:00:00Z", "method": "PUT", "endpoint": "/api/v2/users/me/preferences", "status": 200, "latency_ms": 55, "client": "mobile_android", "user_id": "customer_5512"},
+  {"timestamp": "2024-03-15T12:00:00Z", "method": "POST", "endpoint": "/api/v2/notifications/send", "status": 202, "latency_ms": 15, "client": "order_service", "user_id": "service_account"},
+  {"timestamp": "2024-03-15T14:12:00Z", "method": "GET", "endpoint": "/api/v2/health", "status": 503, "latency_ms": 30000, "client": "monitoring", "user_id": "datadog", "error": "gateway_misconfiguration"},
+  {"timestamp": "2024-03-15T14:59:00Z", "method": "GET", "endpoint": "/api/v2/health", "status": 200, "latency_ms": 12, "client": "monitoring", "user_id": "datadog"},
+  {"timestamp": "2024-03-16T06:00:00Z", "method": "POST", "endpoint": "/api/v2/search/reindex", "status": 200, "latency_ms": 45000, "client": "cron_job", "user_id": "service_account"},
+  {"timestamp": "2024-03-16T11:15:00Z", "method": "GET", "endpoint": "/api/v2/health", "status": 200, "latency_ms": 8, "client": "monitoring", "user_id": "datadog"}
+]

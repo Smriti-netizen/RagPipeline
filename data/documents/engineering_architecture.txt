@@ -1,0 +1,37 @@
+ACME Corp — System Architecture Overview
+Document ID: ENG-ARCH-2024-022 | Department: Engineering | Clearance: Level 2
+
+MICROSERVICES
+ACME platform consists of 14 microservices communicating via gRPC and REST.
+Service mesh: Istio 1.20 with mTLS enabled for all inter-service communication.
+API Gateway: Kong Enterprise handling rate limiting, auth, and request routing.
+
+KEY SERVICES
+- user-service: Handles registration, profile, and authentication. Owns users table in PostgreSQL.
+- order-service: Manages order lifecycle. Uses event sourcing with Kafka topics.
+- payment-service: PCI-DSS compliant. Integrates with Stripe and internal ledger.
+- notification-service: Email via SES, push via Firebase, SMS via Twilio.
+- analytics-service: Clickstream processing via Kafka Streams. Writes to Redshift.
+- search-service: Elasticsearch 8.x cluster for product and content search.
+
+DATA FLOW
+1. Client request hits Kong API Gateway.
+2. Authentication via JWT tokens issued by user-service.
+3. Gateway routes to target microservice.
+4. Async events published to Kafka for cross-service communication.
+5. Analytics pipeline consumes events and writes to data warehouse.
+
+SECURITY
+All secrets stored in AWS Secrets Manager.
+Container images scanned by Trivy in CI/CD pipeline.
+Network policies restrict pod-to-pod communication per namespace.
+WAF rules on ALB block OWASP Top 10 attack patterns.
+
+DATABASE STRATEGY
+PostgreSQL for transactional data (users, orders, payments).
+Redis for session cache and rate limiting.
+Elasticsearch for full-text search.
+Redshift for analytics and reporting.
+S3 for document storage with server-side encryption.
+
+CONTACT: eng-architecture@acme.corp | Last updated: February 2024

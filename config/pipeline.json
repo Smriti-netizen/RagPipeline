@@ -1,0 +1,31 @@
+{
+  "retrieval": {
+    "top_k": 5,
+    "overfetch_multiplier": 4,
+    "fusion_weights": { "bm25": 0.35, "tfidf": 0.25, "semantic": 0.40 },
+    "min_score_threshold": 0.01,
+    "diversity_cap_per_source": 2
+  },
+  "generation": {
+    "model": "gpt-4o-mini",
+    "temperature": 0.05,
+    "max_tokens": 500,
+    "fallback_to_extractive": true
+  },
+  "security": {
+    "injection_detection": true,
+    "pii_scanning": true,
+    "answer_sanitization": true,
+    "dept_leakage_check": true
+  },
+  "guardrails": {
+    "min_faithfulness": 0.12,
+    "max_answer_length": 2000,
+    "pii_scrub_output": true
+  },
+  "cache": {
+    "enabled": true,
+    "max_entries": 256,
+    "ttl_seconds": 300
+  }
+}

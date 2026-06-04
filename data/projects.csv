@@ -1,0 +1,11 @@
+project_id,project_name,department,status,lead,start_date,target_date,budget_usd
+P001,API Gateway v3,Engineering,in_progress,Bob Martinez,2024-01-15,2024-06-30,450000
+P002,ML Recommendation Engine,Engineering,in_progress,Raj Krishnan,2024-02-01,2024-08-31,380000
+P003,SOC 2 Recertification,Security,completed,Dave Okonkwo,2024-01-01,2024-03-31,120000
+P004,Office Relocation Austin,Operations,planning,Thomas Wright,2024-04-01,2024-09-30,850000
+P005,Q2 Marketing Campaign,Sales,in_progress,Emily Clark,2024-03-15,2024-06-30,220000
+P006,GDPR Data Mapping,Legal,in_progress,Laura Johnson,2024-02-15,2024-05-31,95000
+P007,Benefits Platform Migration,HR,planning,Alice Chen,2024-05-01,2024-10-31,175000
+P008,Payment System Upgrade,Engineering,in_progress,Kevin Zhang,2024-03-01,2024-07-31,520000
+P009,Vendor Risk Assessment,Security,in_progress,Nadia Volkov,2024-01-15,2024-04-30,85000
+P010,Annual Budget Planning FY25,Finance,planning,Robert Taylor,2024-06-01,2024-09-30,60000

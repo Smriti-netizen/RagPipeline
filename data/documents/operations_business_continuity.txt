@@ -1,0 +1,42 @@
+ACME Corp — Business Continuity and Disaster Recovery Plan
+Document ID: OPS-BCP-2024-016 | Department: Operations | Clearance: Level 2
+
+OBJECTIVES
+Recovery Time Objective (RTO): 4 hours for critical systems.
+Recovery Point Objective (RPO): 1 hour for production databases.
+Maximum Tolerable Downtime (MTD): 24 hours for non-critical systems.
+
+CRITICAL SYSTEMS (TIER 1)
+- Production API cluster (AWS us-east-1 primary, eu-west-1 failover).
+- PostgreSQL production database (multi-AZ, automated failover).
+- Payment processing service (PCI-DSS scoped).
+- Authentication and SSO (Okta + internal user-service).
+- Email and communication (Microsoft 365).
+
+TIER 2 SYSTEMS (8-hour RTO)
+- Internal tools (JIRA, Confluence, Slack).
+- CI/CD pipeline (GitHub Actions + self-hosted runners).
+- Monitoring stack (Datadog, PagerDuty).
+
+TIER 3 SYSTEMS (24-hour RTO)
+- Analytics warehouse (Redshift).
+- Marketing automation tools.
+- Development and staging environments.
+
+BACKUP STRATEGY
+Production DB: Continuous replication + hourly snapshots, retained 30 days.
+File storage: Daily incremental backup to S3, retained 90 days.
+Configuration: Infrastructure-as-code in Git (Terraform + Ansible).
+Secrets: AWS Secrets Manager with cross-region replication.
+
+DR TESTING
+Full DR failover test conducted quarterly.
+Last successful test: February 15, 2024 — failover completed in 2 hours 47 minutes.
+Next scheduled test: May 2024.
+
+COMMUNICATION PLAN
+P1 incidents: StatusPage updated within 15 minutes.
+Employee notification: mass email + Slack #all-company channel.
+Customer notification: email blast via customer-comms@acme.corp within 1 hour.
+
+CONTACT: ops-bc@acme.corp | Emergency: +1-415-555-0199 | Last updated: February 2024

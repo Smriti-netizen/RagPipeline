@@ -1,0 +1,36 @@
+ACME Corp — Annual Budget and Expense Policy
+Document ID: FIN-BUD-2024-007 | Department: Finance | Clearance: Level 2
+
+BUDGET ALLOCATION
+Total company budget for FY2024: $48.2 million.
+Engineering: $18.5M (38.4%) — includes headcount, infrastructure, tooling.
+Sales & Marketing: $12.3M (25.5%) — campaigns, events, sales commissions.
+HR & People Ops: $5.8M (12.0%) — hiring, benefits, training.
+Security & Compliance: $4.2M (8.7%) — tools, audits, certifications.
+Operations: $3.9M (8.1%) — facilities, IT equipment, travel.
+Finance & Legal: $3.5M (7.3%) — accounting, legal counsel, insurance.
+
+EXPENSE APPROVAL THRESHOLDS
+Under $500: Manager approval via expense tool.
+$500 - $5,000: Director approval + receipt upload.
+$5,000 - $25,000: VP approval + purchase order.
+Over $25,000: CFO approval + board notification.
+
+TRAVEL POLICY
+Economy class for domestic flights under 4 hours.
+Business class permitted for international flights over 6 hours.
+Hotel limit: $250/night domestic, $350/night international.
+Per diem: $75/day domestic, $100/day international.
+All travel must be booked through the corporate travel portal.
+
+VENDOR PAYMENTS
+Net-30 terms for approved vendors.
+New vendors require finance and security vetting before onboarding.
+Contracts over $50,000 require legal review.
+
+REIMBURSEMENT
+Expense reports must be submitted within 30 days.
+Reimbursement processed in the next payroll cycle after approval.
+Late submissions (>60 days) require VP exception approval.
+
+CONTACT: finance@acme.corp | Expense tool: expenses.acme.internal | Last updated: January 2024

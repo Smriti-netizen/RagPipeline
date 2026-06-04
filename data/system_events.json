@@ -1,0 +1,17 @@
+[
+  {"timestamp": "2024-03-15T00:00:00Z", "type": "backup", "service": "postgresql_primary", "status": "success", "size_gb": 142, "duration_min": 23},
+  {"timestamp": "2024-03-15T00:30:00Z", "type": "backup", "service": "redis_cluster", "status": "success", "size_gb": 8, "duration_min": 2},
+  {"timestamp": "2024-03-15T01:00:00Z", "type": "log_rotation", "service": "nginx", "status": "success", "files_rotated": 14},
+  {"timestamp": "2024-03-15T02:00:00Z", "type": "cron", "service": "analytics_etl", "status": "success", "records_processed": 284000, "duration_min": 47},
+  {"timestamp": "2024-03-15T03:00:00Z", "type": "certificate_check", "service": "cert_monitor", "status": "success", "certs_checked": 18, "expiring_soon": 1},
+  {"timestamp": "2024-03-15T06:00:00Z", "type": "health_check", "service": "all_tier1", "status": "success", "services_healthy": 5, "services_degraded": 0},
+  {"timestamp": "2024-03-15T14:12:00Z", "type": "alert_triggered", "service": "api-gateway", "status": "critical", "message": "Error rate 100% on /api/v2/* endpoints"},
+  {"timestamp": "2024-03-15T14:59:00Z", "type": "recovery", "service": "api-gateway", "status": "success", "message": "Traffic restored after Terraform rollback"},
+  {"timestamp": "2024-03-16T00:00:00Z", "type": "backup", "service": "postgresql_primary", "status": "success", "size_gb": 145, "duration_min": 25},
+  {"timestamp": "2024-03-16T02:00:00Z", "type": "cron", "service": "analytics_etl", "status": "success", "records_processed": 291000, "duration_min": 49},
+  {"timestamp": "2024-03-16T06:00:00Z", "type": "health_check", "service": "all_tier1", "status": "success", "services_healthy": 5, "services_degraded": 0},
+  {"timestamp": "2024-03-16T08:30:00Z", "type": "scan", "service": "vulnerability_scanner", "status": "running", "target": "10.0.0.0/16", "initiated_by": "alex_rivera"},
+  {"timestamp": "2024-03-16T10:30:00Z", "type": "scan", "service": "vulnerability_scanner", "status": "completed", "findings_critical": 0, "findings_high": 0, "findings_medium": 3, "findings_low": 7},
+  {"timestamp": "2024-03-16T11:15:00Z", "type": "deploy", "service": "api-gateway", "status": "success", "version": "v3.2.1", "deploy_method": "canary", "deployed_by": "bob"},
+  {"timestamp": "2024-03-16T12:00:00Z", "type": "certificate_renewal", "service": "lets_encrypt", "status": "success", "domain": "api.acme.corp", "new_expiry": "2024-06-14"}
+]

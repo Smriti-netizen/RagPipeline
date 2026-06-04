@@ -1,0 +1,37 @@
+ACME Corp — Standard Non-Disclosure Agreement Template
+Document ID: LEG-NDA-2024-T01 | Department: Legal | Clearance: Level 2
+
+This NDA template is used for all contractor, vendor, and partner engagements.
+
+PARTIES
+Disclosing Party: ACME Corporation ("Company").
+Receiving Party: [Contractor/Vendor Name] ("Recipient").
+
+DEFINITION OF CONFIDENTIAL INFORMATION
+Any non-public technical, business, or financial information disclosed by Company to Recipient,
+including but not limited to: source code, algorithms, customer lists, financial data, business
+plans, product roadmaps, and employee information.
+
+OBLIGATIONS
+Recipient shall not disclose Confidential Information to any third party without prior written consent.
+Recipient shall use Confidential Information solely for the purpose of the engagement.
+Recipient shall protect Confidential Information with at least the same care as their own confidential data.
+
+EXCLUSIONS
+Information that: (a) is publicly available, (b) was known before disclosure, (c) is independently
+developed, or (d) is disclosed with written consent.
+
+DURATION
+Obligations remain in effect for 3 years from the date of disclosure.
+Trade secrets remain protected indefinitely.
+
+RETURN OF MATERIALS
+Upon termination, Recipient must return or destroy all Confidential Information within 30 days.
+Certification of destruction may be requested.
+
+GOVERNING LAW
+This agreement is governed by the laws of the State of California.
+Disputes resolved by binding arbitration in San Francisco, CA.
+
+TEMPLATE STATUS: Approved by General Counsel, January 2024.
+CONTACT: legal-contracts@acme.corp

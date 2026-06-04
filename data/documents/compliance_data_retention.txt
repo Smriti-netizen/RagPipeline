@@ -1,0 +1,38 @@
+ACME Corp — Data Retention and Disposal Policy
+Document ID: LEG-RET-2024-011 | Department: Legal/Compliance | Clearance: Level 2
+
+PURPOSE
+Defines retention periods for all enterprise data categories to ensure regulatory compliance
+and minimize data liability exposure.
+
+RETENTION SCHEDULE
+Customer transaction records: 7 years (tax and regulatory requirement).
+Employee personnel files: Duration of employment + 7 years.
+Financial records and tax documents: 7 years.
+Email and communication logs: 3 years.
+Security audit logs: 7 years (per SOC 2 and GDPR requirements).
+Application access logs: 2 years.
+Marketing analytics data: 18 months (GDPR proportionality).
+Support tickets: 3 years from resolution.
+Contract documents: Duration of contract + 10 years.
+Board meeting minutes: Permanent.
+
+DISPOSAL PROCEDURES
+Digital records: Cryptographic erasure (overwrite with random data, 3 passes).
+Physical documents: Cross-cut shredding (DIN 66399 Level P-4 minimum).
+Backup tapes: Degaussing followed by physical destruction.
+Cloud storage: Deletion + confirmation from provider + audit trail.
+
+LEGAL HOLD
+When litigation is anticipated, a legal hold notice suspends normal retention schedules.
+Legal hold notices are issued by General Counsel and communicated via email.
+IT must preserve all relevant data within 24 hours of hold notice.
+
+EXCEPTIONS
+Any retention period extension requires written approval from General Counsel.
+Regulatory investigations may extend retention beyond standard periods.
+
+REVIEW CYCLE
+This policy is reviewed annually by Legal and IT Security.
+
+CONTACT: legal@acme.corp | Data Protection Officer: dpo@acme.corp | Last updated: February 2024

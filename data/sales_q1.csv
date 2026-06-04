@@ -1,0 +1,5 @@
+region,quarter,revenue_usd,units_sold,growth_pct,top_deal_usd,rep_name
+North,2024-Q1,2450000,12400,8.2,420000,Maria Garcia
+South,2024-Q1,1890000,9800,5.1,310000,Rachel Adams
+East,2024-Q1,3120000,15600,12.4,580000,Emily Clark
+West,2024-Q1,2780000,14100,9.7,490000,Maria Garcia

@@ -1,0 +1,40 @@
+ACME Corp — Information Security Policy
+Document ID: SEC-POL-2024-002 | Department: Security | Clearance: Level 2
+
+ACCESS CONTROL
+All systems use SSO with SAML 2.0 via Okta.
+Multi-factor authentication (MFA) is mandatory for all employees.
+Privileged access (admin, root) requires hardware security key (YubiKey).
+Access reviews conducted quarterly by department managers.
+Terminated employee accounts disabled within 4 hours of offboarding.
+
+PASSWORD POLICY
+Minimum 14 characters, requiring uppercase, lowercase, number, and special character.
+Passwords expire every 90 days.
+Previous 12 passwords cannot be reused.
+Account locks after 5 consecutive failed login attempts for 30 minutes.
+
+DATA CLASSIFICATION
+Level 1 (Public): Company website, marketing materials, public FAQ.
+Level 2 (Internal): Engineering docs, operational procedures, internal tools.
+Level 3 (Confidential): Financial reports, employee records, salary data, legal documents.
+Level 4 (Restricted): Encryption keys, security audit findings, penetration test results.
+
+INCIDENT RESPONSE
+All security incidents must be reported to security@acme.corp within 1 hour.
+Incident severity levels: Critical, High, Medium, Low.
+Critical incidents trigger the Security Incident Response Team (SIRT) war room.
+Post-incident review required within 72 hours for High and Critical incidents.
+
+ACCEPTABLE USE
+Corporate devices must have endpoint detection (CrowdStrike) installed.
+Personal devices may not access Level 3+ data.
+USB drives and external storage are prohibited on corporate machines.
+VPN required for all remote access to internal systems.
+
+COMPLIANCE
+ACME maintains SOC 2 Type II certification (renewed annually).
+GDPR compliance for EU customer data.
+PCI-DSS Level 2 for payment processing systems.
+
+CONTACT: security@acme.corp | SIRT hotline: ext. 9911 | Last updated: January 2024

@@ -1,0 +1,13 @@
+claim_id,employee_id,employee_name,department,category,amount_usd,date,status,approved_by
+EC001,107,Maria Garcia,Sales,Travel,2340,2024-01-18,approved,Emily Clark
+EC002,104,Bob Martinez,Engineering,Conference,1850,2024-01-25,approved,Kevin Zhang
+EC003,108,James Wilson,Engineering,Software License,4500,2024-02-03,approved,Kevin Zhang
+EC004,115,Rachel Adams,Sales,Client Entertainment,780,2024-02-10,approved,Emily Clark
+EC005,110,Michael Brown,Operations,Hardware,3200,2024-02-15,approved,Thomas Wright
+EC006,106,Dave Okonkwo,Security,Training,2100,2024-02-22,approved,Nadia Volkov
+EC007,113,Laura Johnson,Legal,Legal Fees,12500,2024-03-01,pending,Christopher Reed
+EC008,109,Priya Patel,Engineering,Travel,1650,2024-03-05,approved,Bob Martinez
+EC009,122,Raj Krishnan,Engineering,GPU Cloud Credits,8900,2024-03-10,approved,Kevin Zhang
+EC010,107,Maria Garcia,Sales,Travel,1920,2024-03-18,approved,Emily Clark
+EC011,124,Mark Thompson,Operations,Office Supplies,450,2024-03-20,approved,Thomas Wright
+EC012,111,Sarah Lee,Finance,Conference,2800,2024-03-25,pending,Robert Taylor

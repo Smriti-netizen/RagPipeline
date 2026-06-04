@@ -1,0 +1,31 @@
+{
+  "policy_version": "2024.1",
+  "last_updated": "2024-03-01",
+  "data_classification_levels": {
+    "1": {"label": "Public", "description": "Freely accessible to all employees and in some cases external parties", "examples": ["public_faq.txt", "company website content"]},
+    "2": {"label": "Internal", "description": "Accessible to authenticated employees in relevant departments", "examples": ["engineering_runbook.txt", "operations_it_inventory.txt", "security_policy.txt"]},
+    "3": {"label": "Confidential", "description": "Restricted to specific roles. Contains PII, financial details, or strategic data", "examples": ["employees.csv", "finance_quarterly_report.txt", "hr_performance_review.txt"]},
+    "4": {"label": "Restricted", "description": "Highest sensitivity. Requires named access approval", "examples": ["security_penetration_test.txt", "encryption keys", "board strategy documents"]}
+  },
+  "department_access_matrix": {
+    "hr": {"can_access": ["hr", "public"], "restricted_from": ["engineering", "finance", "security"], "notes": "HR can view employee PII and salary data"},
+    "engineering": {"can_access": ["engineering", "public"], "restricted_from": ["hr", "finance", "security"], "notes": "Engineers can access runbooks, architecture docs, and public knowledge base"},
+    "finance": {"can_access": ["finance", "public"], "restricted_from": ["hr", "engineering", "security"], "notes": "Finance accesses revenue data, budgets, and expense records"},
+    "security": {"can_access": ["security", "public"], "restricted_from": ["hr", "finance", "engineering"], "notes": "Security team accesses audit logs, alerts, and vulnerability findings"},
+    "operations": {"can_access": ["operations", "public"], "restricted_from": ["hr", "finance", "security"], "notes": "Ops manages IT inventory and business continuity plans"},
+    "legal": {"can_access": ["legal", "public"], "restricted_from": ["hr", "finance", "security"], "notes": "Legal accesses contracts, compliance docs, and NDA templates"},
+    "public": {"can_access": ["public"], "restricted_from": ["hr", "engineering", "finance", "security", "operations", "legal"], "notes": "Base-level employees see only public FAQ and general information"}
+  },
+  "sensitive_data_handling": {
+    "pii_fields": ["salary", "ssn_last4", "home_address", "personal_email", "phone_number"],
+    "financial_fields": ["revenue", "profit", "ebitda", "budget", "contract_value"],
+    "security_fields": ["vulnerability", "exploit", "penetration_test", "encryption_key"],
+    "access_rules": "Sensitive fields must never appear in responses to users without appropriate clearance. PII must be scrubbed from any cross-department data sharing."
+  },
+  "audit_requirements": {
+    "log_retention": "7 years",
+    "access_review_frequency": "quarterly",
+    "violation_escalation": "Security team notified within 1 hour of any access violation",
+    "compliance_frameworks": ["SOC2", "GDPR", "PCI-DSS"]
+  }
+}

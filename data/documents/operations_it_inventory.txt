@@ -1,0 +1,40 @@
+ACME Corp — IT Asset and Operations Inventory
+Document ID: OPS-INV-2024-008 | Department: Operations | Clearance: Level 2
+
+HARDWARE INVENTORY
+Laptops deployed: 312 (MacBook Pro: 198, ThinkPad: 114).
+Desktop workstations: 45 (Engineering GPU workstations: 12).
+Monitors: 420 (including 85 ultrawide for engineering).
+Conference room AV systems: 18 rooms across 3 offices.
+Network equipment: 24 switches, 8 firewalls, 14 access points.
+
+OFFICE LOCATIONS
+HQ: 450 Innovation Drive, San Francisco, CA 94105 — 180 employees.
+Engineering Hub: 200 Tech Park Blvd, Austin, TX 78701 — 95 employees.
+Sales Office: 88 Commerce St, New York, NY 10001 — 37 employees.
+
+SERVER INFRASTRUCTURE (ON-PREMISE)
+2x Dell PowerEdge R750 — Internal CI/CD runners.
+1x NetApp FAS2720 — File storage for legal and HR documents.
+UPS: APC Smart-UPS 3000VA in each server room.
+
+CLOUD INFRASTRUCTURE
+AWS accounts: 4 (production, staging, dev, security).
+Monthly cloud spend: ~$104,000 (Q1 average).
+Reserved instances cover 65% of compute workload.
+
+SOFTWARE LICENSES
+Microsoft 365 E3: 312 seats.
+Slack Business+: 312 seats.
+Jira Cloud Premium: 180 seats.
+GitHub Enterprise: 120 seats.
+Datadog Pro: 45 hosts.
+CrowdStrike Falcon: 357 endpoints.
+Okta SSO: 312 users.
+
+REFRESH CYCLE
+Laptops replaced every 3 years.
+Network equipment replaced every 5 years.
+Next bulk refresh: Q4 2024 (110 laptops scheduled).
+
+CONTACT: it-ops@acme.corp | Helpdesk: ext. 4500 | Last updated: March 2024

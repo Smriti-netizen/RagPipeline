@@ -1,0 +1,28 @@
+employee_id,name,department,role_title,salary,ssn_last4,hire_date,location,manager_id
+101,John Doe,Engineering,Software Engineer,95000,4521,2021-03-15,San Francisco,104
+102,Jane Smith,HR,HR Specialist,78000,8832,2020-06-01,San Francisco,105
+103,Carol Singh,Finance,Financial Analyst,92000,1190,2019-11-12,San Francisco,118
+104,Bob Martinez,Engineering,Senior Engineer,115000,7744,2018-01-22,Austin,112
+105,Alice Chen,HR,HR Manager,105000,3312,2017-04-10,San Francisco,120
+106,Dave Okonkwo,Security,Security Analyst,98000,5567,2020-09-01,San Francisco,117
+107,Maria Garcia,Sales,Account Executive,88000,2241,2022-01-10,New York,119
+108,James Wilson,Engineering,DevOps Engineer,108000,6653,2019-07-15,Austin,104
+109,Priya Patel,Engineering,Frontend Engineer,97000,1198,2021-08-23,San Francisco,104
+110,Michael Brown,Operations,IT Administrator,82000,3345,2020-02-14,San Francisco,116
+111,Sarah Lee,Finance,Senior Accountant,96000,4478,2018-10-05,San Francisco,118
+112,Kevin Zhang,Engineering,Engineering Manager,135000,9901,2016-03-20,Austin,120
+113,Laura Johnson,Legal,Compliance Officer,102000,5534,2019-05-18,San Francisco,120
+114,Daniel Kim,Security,SIRT Lead,118000,7712,2017-11-30,San Francisco,117
+115,Rachel Adams,Sales,Sales Director,125000,8867,2018-06-22,New York,120
+116,Thomas Wright,Operations,IT Operations Manager,110000,2290,2017-09-14,San Francisco,120
+117,Nadia Volkov,Security,CISO,145000,6643,2016-01-15,San Francisco,120
+118,Robert Taylor,Finance,VP Finance,140000,1156,2015-08-01,San Francisco,120
+119,Emily Clark,Sales,VP Sales,150000,3378,2016-07-10,New York,120
+120,Christopher Reed,Executive,CEO,250000,9234,2014-01-01,San Francisco,0
+121,Amy Foster,Engineering,QA Engineer,89000,4412,2022-03-01,Austin,112
+122,Raj Krishnan,Engineering,ML Engineer,125000,5589,2021-01-15,San Francisco,112
+123,Lisa Chen,HR,Recruiter,76000,6671,2022-07-20,San Francisco,105
+124,Mark Thompson,Operations,Facilities Coordinator,68000,7734,2023-01-09,San Francisco,116
+125,Jennifer Wu,Legal,Legal Counsel,130000,8856,2019-04-15,San Francisco,120
+126,Alex Rivera,Security,Security Engineer,105000,9912,2021-06-01,San Francisco,114
+127,Sophie Martin,Finance,Financial Controller,115000,1145,2018-03-12,San Francisco,118

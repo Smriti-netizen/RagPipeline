@@ -1,0 +1,9 @@
+{
+  "queries_processed": 18,
+  "cache_hit_rate": 0.071,
+  "access_denial_rate": 0.222,
+  "guardrail_failure_rate": 0.056,
+  "avg_retrieval_ms": 19.33,
+  "avg_generation_ms": 0.08,
+  "rbac_filter_rate": 0.811
+}
