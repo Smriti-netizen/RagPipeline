@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import os
 from typing import Any
 
 
@@ -10,6 +11,11 @@ class LocalEmbedder:
         self._backend: str | None = None
         self._model: Any = None
         self.available = False
+        
+        # Check for low memory mode (e.g. Render Free Tier with 512MB RAM)
+        if os.getenv("LOW_MEMORY_MODE", "").lower() in ("true", "1", "yes"):
+            return
+
         self._try_load()
 
     def _try_load(self):
